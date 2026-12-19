@@ -1,0 +1,203 @@
+/* 装备页 / 装备详情 · 适配英雄排行（op.gg 装备详情）：
+   统计摘要 .item-detail-summary / .item-detail-stats + 列表 .item-mcp-*（类名沿用旧样式前缀） */
+.item-mcp-section {
+  gap: 8px;
+}
+
+.item-detail-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.item-detail-summary .item-detail-stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.item-detail-summary-meta {
+  font-size: 9px;
+  line-height: 1.55;
+  word-break: break-word;
+}
+
+.item-mcp-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.item-mcp-loading {
+  padding: 12px 0 8px;
+}
+
+.item-mcp-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+
+.item-mcp-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 7px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.028);
+}
+
+.item-mcp-rank {
+  flex: 0 0 20px;
+  width: 20px;
+  color: var(--text-3);
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.item-mcp-row:nth-child(1) .item-mcp-rank {
+  color: var(--gold);
+}
+
+.item-mcp-row:nth-child(2) .item-mcp-rank {
+  color: #dedede;
+}
+
+.item-mcp-row:nth-child(3) .item-mcp-rank {
+  color: #d8a678;
+}
+
+.item-mcp-avatar {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 9px;
+  object-fit: cover;
+  background: linear-gradient(145deg, #303030, #1e1e1e);
+  font-size: 12px;
+}
+
+.item-mcp-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.item-mcp-name-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.item-mcp-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.item-mcp-count {
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 1px 5px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.055);
+  color: var(--text-3);
+  font-size: 8.5px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.item-mcp-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 10px;
+  font-size: 9px;
+  line-height: 1.4;
+}
+
+.item-mcp-stat {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  white-space: nowrap;
+}
+
+.item-mcp-stat-label {
+  color: var(--text-3);
+  font-size: 8.5px;
+}
+
+.item-mcp-stat-value {
+  color: var(--text);
+  font-size: 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.item-mcp-stat-value.is-win {
+  color: #ffe566;
+}
+
+.item-mcp-stat-value.is-top4 {
+  color: #99ebff;
+}
+
+.item-mcp-source {
+  padding-top: 7px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.075);
+  font-size: 9px;
+  line-height: 1.55;
+  word-break: break-word;
+}
+
+.item-mcp-cache {
+  white-space: normal;
+}
+
+.item-mcp-cache.is-warn {
+  color: var(--amber);
+}
+
+.item-mcp-more-row {
+  text-align: center;
+}
+
+.item-mcp-error .state-desc,
+.item-mcp-empty .state-desc {
+  max-width: 100%;
+}
+
+/* -------------------- 装备详情 · 适配英雄：玻璃态列表项（.items-page 作用域） -------------------- */
+.items-page .item-mcp-row {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.035);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.items-page .item-mcp-count {
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.items-page .item-mcp-stat-label {
+  color: rgba(255, 255, 255, 0.66);
+}

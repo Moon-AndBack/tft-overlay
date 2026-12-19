@@ -1,0 +1,65 @@
+/* ==========================================================================
+   5. 响应式微调
+   ========================================================================== */
+@media (min-width: 420px) {
+  .champ-card {
+    padding: 11px 11px 12px;
+  }
+
+  .item-mcp-stats {
+    gap: 3px 14px;
+  }
+
+  .rec-mcp-stats {
+    gap: 2px 12px;
+  }
+}
+
+@media (min-width: 500px) {
+  .champ-grid {
+    grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
+    gap: 9px;
+  }
+
+  .champ-avatar {
+    width: 46px;
+    height: 46px;
+  }
+
+  .champ-hero {
+    padding: 15px 16px;
+  }
+
+  .fit-unit-sub {
+    max-width: 180px;
+  }
+
+  .aug-card {
+    padding: 11px 12px 12px 13px;
+  }
+
+  .items-craft-card {
+    padding: 13px;
+  }
+
+  .rec-comp-tile {
+    padding: 9px 4px 8px;
+  }
+
+  .rec-comp-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .rec-comp-name {
+    font-size: 9.5px;
+  }
+
+  .rec-match-card {
+    padding: 12px 13px 11px 14px;
+  }
+
+  .rec-craft-card {
+    padding: 12px 13px;
+  }
+}

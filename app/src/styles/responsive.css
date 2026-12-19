@@ -1,0 +1,111 @@
+@media (min-width: 420px) {
+  .tauri-banner {
+    margin: 7px 12px 0;
+  }
+}
+
+@media (min-width: 500px) {
+  .page-scroll {
+    padding: 10px 16px 28px;
+  }
+
+  body.has-compare-bar .page-scroll {
+    padding-bottom: 94px;
+  }
+
+  .comps-toolbar,
+  .champs-toolbar,
+  .items-toolbar,
+  .aug-toolbar,
+  .rec-top {
+    padding: 8px 16px;
+  }
+
+  .comp-card {
+    padding: 12px 14px 13px;
+  }
+
+  .stat-grid-detail {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .board-cell {
+    height: 58px;
+  }
+
+  .board-unit-img {
+    width: 32px;
+    height: 32px;
+  }
+
+  .board-unit-name {
+    font-size: 9.5px;
+  }
+
+  .detail-unit {
+    padding: 8px 10px;
+  }
+
+  .compare-bar {
+    left: 16px;
+    right: 16px;
+    bottom: 14px;
+  }
+}
+
+@media (min-width: 720px) {
+  /* 宽窗时内容居中（约 760px 栏宽），固定头部背景仍铺满整窗以与标题栏保持一个整体 */
+  .page-scroll,
+  .comps-toolbar,
+  .champs-toolbar,
+  .items-toolbar,
+  .aug-toolbar,
+  .rec-top {
+    padding-left: max(16px, calc((100% - 760px) / 2 + 16px));
+    padding-right: max(16px, calc((100% - 760px) / 2 + 16px));
+  }
+}
+
+/* 标题栏内导航 + 状态刷新控件：图标/按钮/指示器/品牌 mark 尺寸与间距全部固定，不随窗口宽度变化
+   （避免拖宽/拖窄窗口时尺寸跳变）。固定值：可交互控件统一高 28px（--titlebar-control-h）：tab 28×28、
+   窗口按钮 28px、refresh 28×28（svg 14）；nav-icon 18、titlebar-btn svg 13、品牌 mark 22×22（svg 14）、
+   状态指示器 18×26（圆点 7）、标题栏组间 gap 6 / 组内 gap 4 / padding 0 6px 0 8px、brand gap 6、
+   nav 与 status 容器 padding 2。
+   窄宽仅隐藏文字标签：≤680px 隐藏品牌文字，≤560px 隐藏置顶按钮文字；最小 420 宽下 6 个 tab +
+   状态刷新控件 + 4 个窗口按钮 + 品牌 mark 全部可见可点且无横向溢出。 */
+@media (max-width: 680px) {
+  .titlebar-title {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .pin-btn .pin-label {
+    display: none;
+  }
+}
+
+/* 不支持 backdrop-filter 时提高不透明度，保证可读性（中性深灰 #202020 系降级） */
+@supports not (backdrop-filter: blur(1px)) {
+  .app {
+    background-color: rgba(32, 32, 32, 0.86);
+  }
+
+  .card,
+  .card-soft,
+  .comp-card,
+  .compare-bar-inner,
+  .toast {
+    background-color: rgba(38, 38, 38, 0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

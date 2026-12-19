@@ -1,0 +1,169 @@
+/* ------------------------------ 设置弹层（标题栏齿轮入口） ------------------------------ */
+/* 不透明实色浮层：surface-solid 深灰底 + 边框/圆角/阴影（无半透明、无模糊），280px 宽适配 460 窗口。 */
+.settings-menu {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.settings-btn.is-active {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: var(--control-fill-hover);
+  color: var(--text);
+}
+
+.settings-popover {
+  position: fixed;
+  z-index: 9500;
+  width: min(280px, calc(100vw - 16px));
+  /* 兜底：任何窗口高度下都不超出视口（上下各留 8px，与定位逻辑的 VIEWPORT_MARGIN 一致），
+     内容放不下时由 .settings-body 内部滚动，保证全部设置项可达。 */
+  max-height: calc(100vh - 16px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius);
+  background: var(--surface-solid);
+  box-shadow: var(--shadow-pop);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 11px;
+  animation: settings-pop-in 120ms var(--ease);
+}
+
+@keyframes settings-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.settings-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 8px 7px 12px;
+  border-bottom: 1px solid var(--divider);
+}
+
+.settings-title {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.settings-close {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-3);
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.settings-close:hover {
+  background: var(--control-fill-hover);
+  color: var(--text);
+}
+
+.settings-close svg {
+  display: block;
+}
+
+.settings-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 4px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px 10px;
+}
+
+.settings-row + .settings-row {
+  border-top: 1px solid var(--divider);
+}
+
+.settings-row-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.settings-row-title {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.settings-row-desc {
+  font-size: 10px;
+  line-height: 1.45;
+  color: var(--text-3);
+}
+
+/* Win11 风格开关：36×20 药丸轨道 + 12px 圆点，开启为 Accent 蓝。 */
+.settings-switch {
+  position: relative;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: var(--radius-pill);
+  background: rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+
+.settings-switch:hover {
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.settings-switch.is-on {
+  border-color: rgba(0, 0, 0, 0.12);
+  background: var(--accent);
+}
+
+.settings-switch.is-on:hover {
+  background: var(--accent-hover);
+}
+
+.settings-switch-thumb {
+  position: absolute;
+  top: 50%;
+  left: 3px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.78);
+  transform: translateY(-50%);
+  transition: left var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+
+.settings-switch.is-on .settings-switch-thumb {
+  left: 19px;
+  background: var(--accent-ink);
+}

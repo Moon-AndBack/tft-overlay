@@ -1,0 +1,310 @@
+/* ------------------------------ 7. 图片 / 头像 / 数据格 ------------------------------ */
+.img {
+  display: block;
+  max-width: 100%;
+}
+
+.img-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(145deg, rgba(60, 60, 60, 0.78), rgba(30, 30, 30, 0.86));
+  color: rgba(255, 255, 255, 0.64);
+  font-weight: 800;
+  line-height: 1;
+  user-select: none;
+}
+
+.item-icon {
+  flex: 0 0 auto;
+  width: 19px;
+  height: 19px;
+  border-radius: 5px;
+  object-fit: cover;
+  font-size: 9px;
+}
+
+/* 费用色工具类（U8）：在带 cost-N 类的元素上声明费用色局部变量，供头像 / 棋盘 / 页面头像复用 */
+.cost-1 {
+  --cost-color: var(--cost-1);
+  --cost-glow: rgba(216, 220, 227, 0.38);
+  --cost-ring: linear-gradient(145deg, #f5f7fa 0%, #d8dce3 46%, #98a1b0 100%);
+}
+
+.cost-2 {
+  --cost-color: var(--cost-2);
+  --cost-glow: rgba(108, 203, 95, 0.42);
+  --cost-ring: linear-gradient(145deg, #a6e896 0%, #6ccb5f 48%, #2f9954 100%);
+}
+
+.cost-3 {
+  --cost-color: var(--cost-3);
+  --cost-glow: rgba(74, 163, 255, 0.45);
+  --cost-ring: linear-gradient(145deg, #8dc8ff 0%, #4aa3ff 48%, #2a64cc 100%);
+}
+
+.cost-4 {
+  --cost-color: var(--cost-4);
+  --cost-glow: rgba(177, 140, 255, 0.48);
+  --cost-ring: linear-gradient(145deg, #d6c0ff 0%, #b18cff 48%, #6f48c8 100%);
+}
+
+.cost-5 {
+  --cost-color: var(--cost-5);
+  --cost-glow: rgba(245, 196, 81, 0.5);
+  --cost-ring: linear-gradient(145deg, #ffe89a 0%, #f5c451 48%, #c48a1c 100%);
+}
+
+.cost-7 {
+  --cost-color: #e6d5ff;
+  --cost-glow: rgba(177, 140, 255, 0.55);
+  --cost-ring: var(--cost-7);
+}
+
+/* 图片占位（fallback）落在浅费用底上时压深字色，保证字形可辨 */
+.img-fallback[class*="cost-"] {
+  color: rgba(16, 16, 20, 0.82);
+  font-weight: 800;
+}
+
+/* 棋子头像 + 星级 + 核心标 */
+.unit-avatar {
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 9px;
+  background: linear-gradient(145deg, #303030, #1e1e1e);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 2px 6px rgba(0, 0, 0, 0.25);
+  vertical-align: middle;
+}
+
+.unit-avatar .img {
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  object-fit: cover;
+  font-size: 12px;
+}
+
+.unit-avatar-img {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+
+.unit-avatar-sm {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+}
+
+.unit-avatar-sm .img {
+  border-radius: 7px;
+}
+
+.unit-avatar-md {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+}
+
+.unit-avatar-lg {
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+}
+
+.unit-avatar-lg .img {
+  border-radius: 10px;
+}
+
+.unit-avatar.is-core {
+  border-color: rgba(252, 225, 0, 0.85);
+  box-shadow: 0 0 0 1px rgba(252, 225, 0, 0.32), 0 0 10px -2px rgba(252, 225, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.unit-avatar.is-shared {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(96, 205, 255, 0.6), 0 0 10px -1px rgba(96, 205, 255, 0.45);
+}
+
+/* 费用底色环（U8）：容器背景为费用渐变 / 7 费棱彩渐变，图片内缩 2px 露出费用色环 */
+.unit-avatar[class*="cost-"] {
+  border-color: var(--cost-color);
+  background: var(--cost-ring);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.24), 0 0 9px -2px var(--cost-glow), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+.unit-avatar[class*="cost-"] .img {
+  width: calc(100% - 4px);
+  height: calc(100% - 4px);
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+
+.unit-avatar-sm[class*="cost-"] .img {
+  border-radius: 5px;
+}
+
+.unit-avatar-lg[class*="cost-"] .img {
+  border-radius: 8px;
+}
+
+/* 核心金框 / 收藏对比共同主力蓝框优先于费用描边，费用色仍由背景环呈现 */
+.unit-avatar[class*="cost-"].is-core {
+  border-color: rgba(252, 225, 0, 0.9);
+  box-shadow: 0 0 0 1px rgba(252, 225, 0, 0.32), 0 0 10px -2px rgba(252, 225, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+.unit-avatar[class*="cost-"].is-shared {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(96, 205, 255, 0.6), 0 0 10px -1px rgba(96, 205, 255, 0.45);
+}
+
+/* 解锁角标（U8）：小「解」标压在头像右上角 */
+.unlock-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 5px;
+  background: linear-gradient(135deg, #6b4fe0, #b18cff);
+  color: #ffffff;
+  font-size: 8px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: nowrap;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+
+.unit-avatar-sm > .unlock-badge {
+  top: -4px;
+  right: -4px;
+  min-width: 12px;
+  height: 12px;
+  padding: 0 2px;
+  border-radius: 4px;
+  font-size: 7px;
+}
+
+/* 解锁条件文案块（U8）：阵容详情 / 灵活位 / 摘要卡片 */
+.unit-unlock {
+  display: block;
+  max-width: 100%;
+  margin-top: 4px;
+  padding: 3px 6px;
+  border: 1px solid rgba(177, 140, 255, 0.28);
+  border-radius: 6px;
+  background: rgba(177, 140, 255, 0.1);
+  color: #e4d8ff;
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: left;
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.unit-unlock-text {
+  font-weight: 600;
+}
+
+.unit-unlock.is-compact {
+  display: inline-block;
+  margin-top: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #d9c9ff;
+  font-size: 8.5px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.unit-star {
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  transform: translateX(-50%);
+  padding: 0 3px;
+  border: 1px solid rgba(252, 225, 0, 0.35);
+  border-radius: 5px;
+  background: rgba(20, 20, 20, 0.92);
+  color: #ffe566;
+  font-size: 7.5px;
+  line-height: 11px;
+  letter-spacing: -0.5px;
+  white-space: nowrap;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+.unit-core-dot {
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  padding: 1px 3px;
+  border-radius: 4px;
+  background: linear-gradient(135deg, #fff49c, #fce100);
+  color: #2a1c00;
+  font-size: 7.5px;
+  font-weight: 800;
+  line-height: 1.15;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+
+.unit-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 8px;
+  margin: 7px 0 7px;
+}
+
+.unit-strip-avatars {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px 6px;
+  padding-top: 4px;
+}
+
+.unit-strip-count {
+  margin-left: auto;
+  font-size: 9.5px;
+  white-space: nowrap;
+}
+
+.unit-more {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed rgba(255, 255, 255, 0.18);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--text-3);
+  font-size: 9.5px;
+  font-weight: 700;
+}

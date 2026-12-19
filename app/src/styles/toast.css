@@ -1,0 +1,89 @@
+/* ------------------------------ 12. Toast 浮层 ------------------------------ */
+.toast-root {
+  position: fixed;
+  top: 50px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 200;
+  width: calc(100% - 24px);
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 7px;
+  max-width: 100%;
+  padding: 8px 13px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: var(--radius);
+  background: rgba(37, 37, 37, 0.86);
+  box-shadow: var(--highlight), 0 12px 32px rgba(0, 0, 0, 0.48);
+  backdrop-filter: var(--blur-strong);
+  color: var(--text);
+  font-size: 11px;
+  line-height: 1.45;
+  text-align: left;
+  word-break: break-word;
+  animation: tft-toast-in 0.2s var(--ease);
+}
+
+.toast::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px rgba(96, 205, 255, 0.8);
+}
+
+.toast-info::before {
+  background: var(--accent);
+}
+
+.toast-error {
+  border-color: rgba(255, 153, 164, 0.42);
+  background: rgba(52, 24, 28, 0.88);
+  color: #ffbcc4;
+}
+
+.toast-error::before {
+  background: var(--red);
+  box-shadow: 0 0 8px rgba(255, 153, 164, 0.85);
+}
+
+.toast-success {
+  border-color: rgba(108, 203, 95, 0.4);
+  background: rgba(20, 48, 36, 0.88);
+  color: #a6e39a;
+}
+
+.toast-success::before {
+  background: var(--green);
+  box-shadow: 0 0 8px rgba(108, 203, 95, 0.85);
+}
+
+.toast-warn {
+  border-color: rgba(252, 225, 0, 0.42);
+  background: rgba(54, 38, 16, 0.88);
+  color: #ffe98a;
+}
+
+.toast-warn::before {
+  background: var(--amber);
+  box-shadow: 0 0 8px rgba(252, 225, 0, 0.85);
+}
+
+.toast.is-leaving {
+  opacity: 0;
+  transform: translateY(-6px) scale(0.97);
+  transition: opacity 0.18s var(--ease), transform 0.18s var(--ease);
+}

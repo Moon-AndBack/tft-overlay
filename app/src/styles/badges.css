@@ -1,0 +1,249 @@
+/* ------------------------------ 6. 标签 / Tier / 羁绊 ------------------------------ */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 5px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.055);
+  color: var(--text-2);
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.tag-cost {
+  color: #ffe98a;
+  background: rgba(252, 225, 0, 0.1);
+  border-color: rgba(252, 225, 0, 0.22);
+}
+
+.tag-level {
+  color: #99ebff;
+  background: rgba(96, 205, 255, 0.1);
+  border-color: rgba(96, 205, 255, 0.22);
+}
+
+.tag-standard {
+  color: #a6e39a;
+  background: rgba(108, 203, 95, 0.1);
+  border-color: rgba(108, 203, 95, 0.22);
+}
+
+.tag-reroll {
+  color: #ffc39a;
+  background: rgba(255, 150, 90, 0.11);
+  border-color: rgba(255, 150, 90, 0.24);
+}
+
+.tag-rank {
+  color: #d9d9d9;
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.tag-core {
+  color: #ffe98a;
+  background: rgba(252, 225, 0, 0.14);
+  border-color: rgba(252, 225, 0, 0.38);
+}
+
+.tag-role {
+  color: #99ebff;
+  background: rgba(96, 205, 255, 0.12);
+  border-color: rgba(96, 205, 255, 0.26);
+}
+
+.tag-warn {
+  color: #ffe98a;
+  background: rgba(252, 225, 0, 0.14);
+  border-color: rgba(252, 225, 0, 0.34);
+}
+
+.tag-diff {
+  color: #c6c6c6;
+}
+
+/* 解锁标识 tag（U8） */
+.tag-unlock {
+  color: #e0d1ff;
+  background: rgba(177, 140, 255, 0.14);
+  border-color: rgba(177, 140, 255, 0.36);
+}
+
+/* Tier 徽章：Win11 调性语义色（S 金 #fce100 系 / A 紫 / B 蓝 / C 绿 / D 灰），仅细高光、无外发光 */
+.tier-badge {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.01em;
+}
+
+.tier-badge.tier-s {
+  color: #2a2200;
+  background: linear-gradient(135deg, #fff49c 0%, #fce100 55%, #e3c700 100%);
+  border-color: rgba(255, 244, 156, 0.8);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.tier-badge.tier-a {
+  color: #1e0b3a;
+  background: linear-gradient(135deg, #d9c7ff 0%, #b18cff 55%, #9270ee 100%);
+  border-color: rgba(217, 199, 255, 0.7);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.tier-badge.tier-b {
+  color: #051c36;
+  background: linear-gradient(135deg, #a6d8ff 0%, #5ab0ff 55%, #3e92e6 100%);
+  border-color: rgba(166, 216, 255, 0.72);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.tier-badge.tier-c {
+  color: #06290c;
+  background: linear-gradient(135deg, #b4ecaa 0%, #6ccb5f 55%, #4aa63f 100%);
+  border-color: rgba(180, 236, 170, 0.66);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.tier-badge.tier-d {
+  color: #1a1a1a;
+  background: linear-gradient(135deg, #d0d0d0 0%, #9d9d9d 60%, #7d7d7d 100%);
+  border-color: rgba(208, 208, 208, 0.6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.tier-badge.tier-none {
+  color: var(--text-3);
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--border);
+}
+
+.tier-badge-sm {
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 5px;
+  font-size: 10px;
+}
+
+.tier-badge-md {
+  min-width: 27px;
+  height: 27px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.tier-badge-lg {
+  min-width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  font-size: 21px;
+}
+
+.trait-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-width: 0;
+}
+
+.trait-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 2px 7px 2px 3px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-2);
+  font-size: 10.5px;
+  line-height: 1.35;
+}
+
+.trait-chip .trait-icon {
+  flex: 0 0 auto;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.trait-chip .trait-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trait-chip .trait-count {
+  flex: 0 0 auto;
+  font-size: 10px;
+  font-weight: 800;
+  color: inherit;
+  opacity: 0.95;
+}
+
+.trait-chip.trait-style-bronze {
+  border-color: rgba(205, 143, 92, 0.5);
+  background: rgba(205, 143, 92, 0.13);
+  color: #f2cdb0;
+}
+
+.trait-chip.trait-style-silver {
+  border-color: rgba(214, 222, 235, 0.44);
+  background: rgba(214, 222, 235, 0.11);
+  color: #e6ecf6;
+}
+
+.trait-chip.trait-style-gold {
+  border-color: rgba(252, 225, 0, 0.55);
+  background: rgba(252, 225, 0, 0.13);
+  color: #ffe98a;
+}
+
+.trait-chip.trait-style-prismatic {
+  border-color: rgba(190, 160, 255, 0.58);
+  background: linear-gradient(135deg, rgba(244, 114, 182, 0.16), rgba(96, 205, 255, 0.16), rgba(177, 140, 255, 0.2));
+  color: #f3dcff;
+}
+
+.trait-chip.trait-style-unique {
+  border-color: rgba(244, 114, 182, 0.5);
+  background: rgba(244, 114, 182, 0.13);
+  color: #fbd5ea;
+}
+
+.trait-chip.trait-style-none {
+  border-color: rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-2);
+}
+
+.trait-chip-lg {
+  gap: 5px;
+  padding: 3px 10px 3px 4px;
+  font-size: 11.5px;
+}
+
+.trait-chip-lg .trait-icon {
+  width: 21px;
+  height: 21px;
+}

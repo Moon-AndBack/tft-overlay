@@ -1,0 +1,19 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "主窗口默认权限：窗口拖拽、最小化、关闭、置顶、聚焦；折叠/展开所需的 set-size 与 set-min-size；贴顶收起/展开动画所需的 set-position 与 peek-expanded 事件监听 allow-listen（inner-size/outer-size/scale-factor 已由 core:default 提供）",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "core:window:allow-start-dragging",
+    "core:window:allow-minimize",
+    "core:window:allow-close",
+    "core:window:allow-set-always-on-top",
+    "core:window:allow-is-always-on-top",
+    "core:window:allow-set-focus",
+    "core:window:allow-set-size",
+    "core:window:allow-set-min-size",
+    "core:window:allow-set-position",
+    "core:event:allow-listen"
+  ]
+}

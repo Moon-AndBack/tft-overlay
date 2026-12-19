@@ -1,0 +1,105 @@
+/* 筛选区 / 搜索框 */
+.filter-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.filter-field {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: var(--text-2);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.filter-field .select {
+  height: 31px;
+  padding-left: 8px;
+  font-size: 11px;
+}
+
+.search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.search-icon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-3);
+  font-size: 15px;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.search-input {
+  height: 34px;
+  padding-left: 29px;
+  padding-right: 34px;
+  border-radius: 8px;
+  font-size: 11.5px;
+}
+
+.search-clear {
+  position: absolute;
+  right: 3px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-3);
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.search-clear:hover {
+  background: var(--control-fill-hover);
+  color: var(--text);
+}
+
+/* 页面级固定头部（阵容 / 英雄 / 装备 / 强化符文筛选条 + 合成推荐子标签条）：
+   不再吸顶（position: sticky），而是 .page flex column 的固定首项（flex: 0 0 auto），不随 .page-scroll 滚动。
+   标题栏与筛选条均完全透明（--header-bg = transparent，无模糊层），顶边紧贴标题栏底边（无 gap / 无独立高光 / 无圆角），
+   整个固定头部只在筛选条底部用一条细描边 + 轻投影与下方滚动内容区分开。 */
+.comps-toolbar,
+.champs-toolbar,
+.items-toolbar,
+.aug-toolbar,
+.rec-top {
+  position: relative;
+  flex: 0 0 auto;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 7px 12px;
+  background: var(--header-bg);
+  border-bottom: 1px solid var(--glass-line);
+  box-shadow: 0 10px 22px -18px rgba(0, 0, 0, 0.62);
+}
+
+.comps-toolbar .comps-overview:empty,
+.aug-toolbar .comps-overview:empty,
+.champs-toolbar .comps-overview:empty,
+.items-toolbar .comps-overview:empty {
+  display: none;
+}

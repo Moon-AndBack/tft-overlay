@@ -1,0 +1,170 @@
+/* M2a：U8/U9 后置覆盖（页面头像费用色、解锁文案、费用筛选底色）；原旧版前端样式第 6 节 + 第 7 节前半。
+   U9 出装排行 / 装备排行见 champion-rank.css / item-rank.css。 */
+
+/* ==========================================================================
+   6. U8：费用色 / 解锁标注（页面专属头像与容器）
+   费用色变量与 .cost-1..cost-7 / .unlock-badge / .unit-unlock 定义在 style.css
+   ========================================================================== */
+
+/* 头像容器 wrap：承载右上角解锁角标 */
+.champ-avatar-wrap,
+.champ-hero-avatar-wrap,
+.item-mcp-avatar-wrap,
+.rec-mcp-avatar-wrap,
+.rec-hero-pick-avatar {
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 英雄列表卡头像（img 直出）：padding 2px 露出费用色环 */
+.champ-avatar[class*="cost-"] {
+  padding: 2px;
+  border-color: var(--cost-color);
+  background: var(--cost-ring);
+  box-shadow: 0 0 9px -2px var(--cost-glow), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+/* 英雄详情头部头像（容器 + 内缩图片露出费用环） */
+.champ-hero-avatar[class*="cost-"] {
+  border-color: var(--cost-color);
+  background: var(--cost-ring);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.24), 0 0 14px -4px var(--cost-glow), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.champ-hero-avatar[class*="cost-"] .img {
+  width: calc(100% - 6px);
+  height: calc(100% - 6px);
+  border-radius: 11px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3);
+}
+
+/* 英雄详情头部解锁条件块（英雄页详情） */
+.champ-unlock {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 9px;
+  padding: 7px 9px;
+  border: 1px solid rgba(177, 140, 255, 0.3);
+  border-radius: 9px;
+  background: linear-gradient(135deg, rgba(177, 140, 255, 0.14), rgba(177, 140, 255, 0.05));
+  color: #ece4ff;
+  font-size: 10.5px;
+  line-height: 1.55;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.champ-unlock-badge {
+  flex: 0 0 auto;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: linear-gradient(135deg, #6b4fe0, #b18cff);
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+
+.champ-unlock-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+/* 装备适配英雄 / 合成推荐适配英雄 / 英雄挑选头像（img 直出）：padding 2px 露出费用色环 */
+.item-mcp-avatar[class*="cost-"],
+.rec-mcp-avatar[class*="cost-"],
+.rec-hero-pick-img[class*="cost-"] {
+  padding: 2px;
+  border-color: var(--cost-color);
+  background: var(--cost-ring);
+  box-shadow: 0 0 8px -2px var(--cost-glow), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+/* 已选英雄 chip 里的小头像（rec-chosen-chip） */
+.rec-chosen-chip .item-icon[class*="cost-"] {
+  padding: 1.5px;
+  background: var(--cost-ring);
+  box-shadow: 0 0 0 1px var(--cost-color), 0 0 6px -2px var(--cost-glow);
+}
+
+/* 小头像容器上的角标收紧一档（28 / 34px 头像） */
+.item-mcp-avatar-wrap > .unlock-badge,
+.rec-mcp-avatar-wrap > .unlock-badge,
+.rec-hero-pick-avatar > .unlock-badge {
+  top: -4px;
+  right: -4px;
+  min-width: 12px;
+  height: 12px;
+  padding: 0 2px;
+  border-radius: 4px;
+  font-size: 7px;
+}
+
+/* 紧凑 chip 内的解锁条件文案：允许折行，不撑破 420 宽 */
+.fit-unit-text .unit-unlock.is-compact,
+.fit-hit-info .unit-unlock.is-compact,
+.rec-adapt-unit-text .unit-unlock.is-compact {
+  max-width: 100%;
+  white-space: normal;
+}
+
+/* ==========================================================================
+   7. U9：费用筛选底色 / 英雄详情出装排行 / 装备排行视图
+   ========================================================================== */
+
+/* 费用筛选 chip 费用底色：复用 style.css .cost-1..5 / .cost-7 的 --cost-color / --cost-glow / --cost-ring
+   几何与字重由 champions.css 的 .cost-chip 基类统一，费用类只换配色 */
+.cost-chip:is(.cost-1, .cost-2, .cost-3, .cost-4, .cost-5, .cost-7) {
+  border-color: var(--cost-color);
+  background: var(--cost-ring);
+  color: #14171f;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 2px 8px -4px var(--cost-glow);
+}
+
+.cost-chip:is(.cost-1, .cost-2, .cost-3, .cost-4, .cost-5, .cost-7):hover {
+  border-color: var(--cost-color);
+  background: var(--cost-ring);
+  color: #0b0d12;
+  filter: brightness(1.08);
+}
+
+.cost-chip:is(.cost-1, .cost-2, .cost-3, .cost-4, .cost-5, .cost-7).is-active {
+  border-color: #ffffff;
+  background: var(--cost-ring);
+  color: #0b0d12;
+  box-shadow: 0 0 0 2px rgba(96, 205, 255, 0.9), 0 0 12px -2px var(--cost-glow), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+/* 「五费+」：与 .cost-7 同款完整棱彩（6 色 conic-gradient + 紫色微光，不混 5 费金；不设单色 cost-N 类） */
+.cost-chip.cost-plus {
+  --cost-color: #e6d5ff;
+  --cost-glow: rgba(177, 140, 255, 0.55);
+  --cost-ring: var(--cost-7);
+  border-color: var(--cost-color);
+  background: var(--cost-ring);
+  color: #14171f;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 2px 8px -4px var(--cost-glow);
+}
+
+.cost-chip.cost-plus:hover {
+  border-color: var(--cost-color);
+  background: var(--cost-ring);
+  color: #0b0d12;
+  filter: brightness(1.08);
+}
+
+.cost-chip.cost-plus.is-active {
+  border-color: #ffffff;
+  background: var(--cost-ring);
+  color: #0b0d12;
+  box-shadow: 0 0 0 2px rgba(96, 205, 255, 0.9), 0 0 12px -2px var(--cost-glow), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}

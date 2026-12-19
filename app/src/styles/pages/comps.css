@@ -1,0 +1,292 @@
+/* 阵容页（列表 / 固定工具栏 / Tier 分组）样式（M4-comps 维护，源自旧版前端样式第 9 节前半）。
+   卡片 / 对比浮条见 styles/components/comp-card.css，详情见 comp-detail.css，站位棋盘见 board.css。 */
+
+/* ------------------------------ 9. 阵容页（列表） ------------------------------ */
+.comps-page {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.comps-toolbar .filter-bar {
+  gap: 7px;
+}
+
+.comps-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.comps-content .list-summary {
+  margin: 2px 2px 4px;
+}
+
+.tier-group {
+  margin-bottom: 12px;
+}
+
+.tier-group-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 7px;
+  padding: 0 2px;
+}
+
+.tier-group-title {
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.tier-group-head.tier-s .tier-group-title {
+  color: var(--tier-s);
+}
+
+.tier-group-head.tier-a .tier-group-title {
+  color: var(--tier-a);
+}
+
+.tier-group-head.tier-b .tier-group-title {
+  color: var(--tier-b);
+}
+
+.tier-group-head.tier-c .tier-group-title {
+  color: var(--tier-c);
+}
+
+.tier-group-head.tier-d .tier-group-title {
+  color: var(--tier-d);
+}
+
+.tier-group-head.tier-none .tier-group-title {
+  color: var(--text-2);
+}
+
+.tier-group-head::after {
+  content: "";
+  flex: 1 1 auto;
+  height: 1px;
+  margin-left: 2px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.1), transparent);
+}
+
+.tier-group-count {
+  order: 2;
+  flex: 0 0 auto;
+  color: var(--text-3);
+  font-size: 9.5px;
+  white-space: nowrap;
+}
+
+.tier-group-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* -------------------- 阵容列表卡片：玻璃态配方（仅 .comps-content 作用域） --------------------
+   卡片表面 / 统计格 / 标签徽章 / 需求徽章 / 羁绊芯片 / 操作按钮统一为白玻璃配方：
+   sheen + 白 0.05 + 中性压暗 0.07 + 无模糊（列表项不叠加 backdrop-filter）+ 半透明高光描边 + inset 高光；
+   hover 在玻璃配方上相对增强（白 0.065 / 压暗 0.10 / 描边 0.17），不回到灰色实底。 */
+.comps-content .comp-card {
+  border-color: rgba(255, 255, 255, 0.12);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.022) 46%, rgba(255, 255, 255, 0.01)),
+    rgba(255, 255, 255, 0.05),
+    rgba(18, 18, 20, 0.07);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 12px 30px -20px rgba(0, 0, 0, 0.55);
+}
+
+.comps-content .comp-card:hover {
+  border-top-color: rgba(255, 255, 255, 0.17);
+  border-right-color: rgba(255, 255, 255, 0.17);
+  border-bottom-color: rgba(255, 255, 255, 0.17);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.085), rgba(255, 255, 255, 0.026) 46%, rgba(255, 255, 255, 0.012)),
+    rgba(255, 255, 255, 0.065),
+    rgba(20, 20, 24, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 14px 32px -18px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(96, 205, 255, 0.08);
+}
+
+/* 统计格：玻璃小方块（0.05 白底 + 0.08 高光边 + inset 高光）；标签提亮至 0.72 */
+.comps-content .comp-card .stat-tile {
+  border-color: rgba(255, 255, 255, 0.08);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.comps-content .comp-card .stat-label {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+/* 费用 / 等级 / 运营 / 排名标签：玻璃胶囊（0.1 描边 + 0.055 填充） */
+.comps-content .comp-card .tag {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.055);
+}
+
+.comps-content .comp-card .tag-cost {
+  border-color: rgba(252, 225, 0, 0.22);
+  background: rgba(252, 225, 0, 0.07);
+}
+
+.comps-content .comp-card .tag-level {
+  border-color: rgba(96, 205, 255, 0.22);
+  background: rgba(96, 205, 255, 0.07);
+}
+
+.comps-content .comp-card .tag-standard {
+  border-color: rgba(108, 203, 95, 0.22);
+  background: rgba(108, 203, 95, 0.07);
+}
+
+.comps-content .comp-card .tag-reroll {
+  border-color: rgba(255, 150, 90, 0.24);
+  background: rgba(255, 150, 90, 0.075);
+}
+
+.comps-content .comp-card .tag-rank {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* Tier 徽章：彩色玻璃渐变（alpha 约 0.36–0.64），保留配套深色文字 */
+.comps-content .comp-card .tier-badge.tier-s {
+  border-color: rgba(255, 244, 156, 0.38);
+  background: linear-gradient(135deg, rgba(255, 244, 156, 0.64), rgba(252, 225, 0, 0.52) 55%, rgba(227, 199, 0, 0.44));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+.comps-content .comp-card .tier-badge.tier-a {
+  border-color: rgba(217, 199, 255, 0.34);
+  background: linear-gradient(135deg, rgba(217, 199, 255, 0.6), rgba(177, 140, 255, 0.48) 55%, rgba(146, 112, 238, 0.4));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.comps-content .comp-card .tier-badge.tier-b {
+  border-color: rgba(166, 216, 255, 0.34);
+  background: linear-gradient(135deg, rgba(166, 216, 255, 0.6), rgba(90, 176, 255, 0.48) 55%, rgba(62, 146, 230, 0.4));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.comps-content .comp-card .tier-badge.tier-c {
+  border-color: rgba(180, 236, 170, 0.32);
+  background: linear-gradient(135deg, rgba(180, 236, 170, 0.6), rgba(108, 203, 95, 0.48) 55%, rgba(74, 166, 63, 0.4));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.comps-content .comp-card .tier-badge.tier-d {
+  border-color: rgba(208, 208, 208, 0.3);
+  background: linear-gradient(135deg, rgba(208, 208, 208, 0.56), rgba(157, 157, 157, 0.44) 60%, rgba(125, 125, 125, 0.36));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.comps-content .comp-card .tier-badge.tier-none {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.045);
+  color: rgba(255, 255, 255, 0.72);
+}
+
+/* 需求徽章（英雄强化 / 必备纹章）：玻璃胶囊 */
+.comps-content .comp-card .req-badge {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.comps-content .comp-card .req-badge .req-badge-icon {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.comps-content .comp-card .req-badge.is-augment {
+  border-color: rgba(177, 140, 255, 0.38);
+  background: rgba(177, 140, 255, 0.1);
+}
+
+.comps-content .comp-card .req-badge.is-emblem {
+  border-color: rgba(252, 225, 0, 0.38);
+  background: rgba(252, 225, 0, 0.09);
+}
+
+.comps-content .comp-card .req-badge.is-other {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+/* 羁绊芯片：玻璃胶囊（0.1 描边 + 0.04 填充），语义色保持彩色玻璃 */
+.comps-content .comp-card .trait-chip {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.comps-content .comp-card .trait-chip .trait-icon {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.comps-content .comp-card .trait-chip.trait-style-bronze {
+  border-color: rgba(205, 143, 92, 0.34);
+  background: rgba(205, 143, 92, 0.09);
+}
+
+.comps-content .comp-card .trait-chip.trait-style-silver {
+  border-color: rgba(214, 222, 235, 0.3);
+  background: rgba(214, 222, 235, 0.08);
+}
+
+.comps-content .comp-card .trait-chip.trait-style-gold {
+  border-color: rgba(252, 225, 0, 0.38);
+  background: rgba(252, 225, 0, 0.09);
+}
+
+.comps-content .comp-card .trait-chip.trait-style-prismatic {
+  border-color: rgba(190, 160, 255, 0.4);
+  background: linear-gradient(135deg, rgba(244, 114, 182, 0.1), rgba(96, 205, 255, 0.1), rgba(177, 140, 255, 0.12));
+}
+
+.comps-content .comp-card .trait-chip.trait-style-unique {
+  border-color: rgba(244, 114, 182, 0.34);
+  background: rgba(244, 114, 182, 0.09);
+}
+
+.comps-content .comp-card .trait-chip.trait-style-none {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+/* 溢出头像框 + 单位数文字提亮 */
+.comps-content .comp-card .unit-more {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.comps-content .comp-card .unit-strip-count {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+/* 收藏 / 对比按钮：玻璃按钮（0.1 描边 + 0.05 填充，hover 相对增强） */
+.comps-content .comp-card .icon-btn,
+.comps-content .comp-card .btn {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.comps-content .comp-card .icon-btn:hover,
+.comps-content .comp-card .btn:hover {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.075);
+}
+
+.comps-content .comp-card .star-btn.is-active {
+  border-color: rgba(252, 225, 0, 0.36);
+  background: rgba(252, 225, 0, 0.08);
+}
+
+.comps-content .comp-card .compare-toggle.is-active {
+  border-color: rgba(96, 205, 255, 0.4);
+  background: rgba(96, 205, 255, 0.12);
+}

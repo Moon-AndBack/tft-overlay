@@ -1,0 +1,441 @@
+/* ------------------------------ 5. 按钮 / 输入 / 分段控件 ------------------------------ */
+/* Win11 dark 标准按钮：浅白半透明填充（default 0.06 / hover 0.083 / pressed 0.04）+ 细描边，无渐变高光 */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 7px 12px;
+  border: 1px solid var(--border);
+  border-bottom-color: rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius-sm);
+  background: var(--control-fill);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), transform 100ms var(--ease);
+}
+
+.btn:hover {
+  background: var(--control-fill-hover);
+  border-color: rgba(255, 255, 255, 0.12);
+  border-bottom-color: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+.btn:active {
+  transform: scale(0.97);
+  background: var(--control-fill-pressed);
+}
+
+.btn:disabled {
+  opacity: 0.46;
+  cursor: default;
+  pointer-events: none;
+  transform: none;
+}
+
+/* Win11 Accent 按钮：纯 accent 蓝填充 + 深色文字（hover 更亮 / pressed 更深），不用渐变 */
+.btn-primary {
+  border-color: rgba(0, 0, 0, 0.12);
+  border-bottom-color: rgba(0, 0, 0, 0.24);
+  background: var(--accent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+
+.btn-primary:hover {
+  background: var(--accent-hover);
+  border-color: rgba(0, 0, 0, 0.14);
+  border-bottom-color: rgba(0, 0, 0, 0.24);
+  color: var(--accent-ink-strong);
+}
+
+.btn-primary:active {
+  background: var(--accent-pressed);
+}
+
+.btn-ghost {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-2);
+}
+
+.btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.075);
+  border-color: rgba(255, 255, 255, 0.09);
+  color: var(--text);
+}
+
+.btn-danger-ghost {
+  border-color: rgba(255, 153, 164, 0.32);
+  background: rgba(255, 153, 164, 0.055);
+  box-shadow: none;
+  color: #ffbcc4;
+}
+
+.btn-danger-ghost:hover {
+  background: rgba(255, 153, 164, 0.14);
+  border-color: rgba(255, 153, 164, 0.5);
+  color: #ffd4da;
+}
+
+.btn-sm {
+  min-height: 28px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+}
+
+.btn-xs {
+  min-height: 26px;
+  padding: 4px 8px;
+  gap: 3px;
+  border-radius: 5px;
+  font-size: 10px;
+}
+
+.icon-btn {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--control-fill);
+  color: var(--text-2);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease), border-color var(--dur) var(--ease), transform 100ms var(--ease);
+}
+
+.icon-btn:hover {
+  background: var(--control-fill-hover);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.icon-btn:active {
+  transform: scale(0.94);
+}
+
+.star-btn {
+  font-size: 15px;
+  line-height: 1;
+}
+
+.star-btn.is-active {
+  color: var(--gold);
+  border-color: rgba(252, 225, 0, 0.42);
+  background: rgba(252, 225, 0, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.star-btn.is-busy {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* 选中态按钮（收藏 / 对比 / 分段）：accent 淡底 + accent 细描边 */
+.compare-toggle.is-active,
+.detail-btn.is-active,
+.segment.is-active {
+  color: #ffffff;
+  background: var(--accent-soft);
+  border-color: rgba(96, 205, 255, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.fav-btn.is-active {
+  color: var(--gold);
+  background: rgba(252, 225, 0, 0.1);
+  border-color: rgba(252, 225, 0, 0.42);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* Win11 dark 输入框 / 下拉框：浅白半透明填充（0.06，hover 0.083）+ 细描边 + 底部 accent 聚焦线 */
+.input,
+.select {
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-bottom-color: rgba(255, 255, 255, 0.2);
+  border-radius: var(--radius-sm);
+  background-color: var(--control-fill);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 11.5px;
+  outline: none;
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), background-color var(--dur) var(--ease);
+}
+
+.input:hover,
+.select:hover {
+  background-color: var(--control-fill-hover);
+  border-color: rgba(255, 255, 255, 0.12);
+  border-bottom-color: rgba(255, 255, 255, 0.28);
+}
+
+.input::placeholder {
+  color: var(--text-3);
+  opacity: 0.85;
+}
+
+.input:focus,
+.select:focus {
+  outline: none;
+  border-color: rgba(255, 255, 255, 0.14);
+  border-bottom-color: var(--accent);
+  background-color: var(--control-fill);
+  box-shadow: inset 0 -1px 0 var(--accent), 0 0 0 2px rgba(96, 205, 255, 0.16);
+}
+
+.input:disabled,
+.select:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 26px;
+  background-repeat: no-repeat;
+  background-position: right 9px center;
+  background-size: 9px 6px;
+  cursor: pointer;
+}
+
+.input-sm,
+.select-sm {
+  height: 30px;
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+}
+
+.select-sm {
+  padding-right: 24px;
+  background-position: right 8px center;
+}
+
+input[type="search"]::-webkit-search-cancel-button {
+  display: none;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--accent);
+}
+
+/* Win11 dark 分段控件：低 alpha 深色槽 + 白色浅填充 hover + accent 淡底 active（无发光） */
+.segmented {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  padding: 3px;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius);
+  background: rgba(0, 0, 0, 0.18);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.18);
+}
+
+.segment {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 26px;
+  padding: 5px 11px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-3);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease), border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+
+.segment:hover {
+  color: var(--text);
+  background: var(--control-fill-hover);
+}
+
+.segment:active {
+  transform: scale(0.98);
+}
+
+.segment.is-active {
+  color: var(--text);
+  background: var(--accent-soft);
+  border-color: rgba(96, 205, 255, 0.42);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.segment.is-active::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 1px;
+  width: 12px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+  transform: translateX(-50%);
+}
+
+.segment-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-2);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.segment.is-active .segment-count {
+  background: rgba(96, 205, 255, 0.26);
+  color: #ffffff;
+}
+
+/* 自绘下拉（SelectField）：触发器沿用 .select，弹层为 Win11 dark 亚克力浮层 */
+.select-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 0 9px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.select-trigger:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.select-trigger[aria-expanded="true"] {
+  border-bottom-color: var(--accent);
+  background-color: var(--control-fill);
+  box-shadow: inset 0 -1px 0 var(--accent), 0 0 0 2px rgba(96, 205, 255, 0.16);
+}
+
+.select-value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.select-chevron {
+  flex: 0 0 auto;
+  width: 9px;
+  height: 6px;
+  color: var(--text-3);
+  transition: transform var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.select-trigger[aria-expanded="true"] .select-chevron {
+  color: var(--accent);
+  transform: rotate(180deg);
+}
+
+.select-popup {
+  position: fixed;
+  z-index: 9000;
+  max-width: calc(100vw - 16px);
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  background: rgba(32, 32, 32, 0.95);
+  backdrop-filter: blur(10px) saturate(140%);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  box-shadow: 0 18px 40px -14px rgba(0, 0, 0, 0.78), 0 3px 10px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 11px;
+  scrollbar-width: thin;
+  animation: select-popup-in 120ms var(--ease);
+}
+
+@keyframes select-popup-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.select-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 28px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  color: var(--text-2);
+  cursor: pointer;
+  user-select: none;
+}
+
+.select-option.is-highlighted {
+  background: rgba(96, 205, 255, 0.14);
+  color: #ffffff;
+}
+
+.select-option.is-selected {
+  color: var(--accent);
+}
+
+.select-option.is-selected.is-highlighted {
+  color: #ffffff;
+}
+
+.select-option-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.select-option-check {
+  flex: 0 0 auto;
+  color: var(--accent);
+  font-size: 10px;
+  line-height: 1;
+}
+
+.select-option.is-highlighted .select-option-check {
+  color: #ffffff;
+}

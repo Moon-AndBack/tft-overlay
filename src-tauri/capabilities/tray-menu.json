@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "tray-menu",
+  "description": "托盘右键自绘菜单窗口：仅调用自定义命令（tray_show_main / tray_quit / tray_menu_hide），只授予 core:default 基础能力（隐藏由 Rust 命令处理，不直接用 window API）",
+  "windows": ["tray-menu"],
+  "permissions": ["core:default"]
+}

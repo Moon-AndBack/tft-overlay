@@ -1,0 +1,373 @@
+/* owned by M4-augments */
+/* 强化符文页样式：M2a 搬运自旧版前端样式第 2 节，M4-augments 核对后沿用（与原规则 1:1）；
+   响应式微调见 pages-responsive.css，固定头部/概览隐藏见 toolbars.css。 */
+
+/* ==========================================================================
+   2. 强化符文页（augments）
+   ========================================================================== */
+.aug-toolbar {
+  gap: 6px;
+}
+
+.aug-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 8px 10px;
+  border: 1px solid rgba(96, 205, 255, 0.17);
+  border-radius: 9px;
+  background: var(--accent-soft);
+  color: var(--text-2);
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+.aug-notice-icon {
+  flex: 0 0 auto;
+  color: var(--accent);
+  font-size: 13px;
+  line-height: 1.25;
+}
+
+.aug-notice-text {
+  min-width: 0;
+}
+
+.aug-notice-text strong {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.aug-filter-bar {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.aug-content > .list-summary {
+  margin: 2px 2px 0;
+}
+
+.aug-group {
+  margin-bottom: 3px;
+}
+
+.aug-group-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 7px;
+  padding: 0 2px;
+}
+
+.aug-group-head::after {
+  content: "";
+  flex: 1 1 auto;
+  height: 1px;
+  margin-left: 2px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.1), transparent);
+}
+
+.aug-group-title {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.aug-group-count {
+  flex: 0 0 auto;
+  order: 2;
+  color: var(--text-3);
+  font-size: 9.5px;
+  white-space: nowrap;
+}
+
+.aug-group-op .aug-group-title {
+  color: #ffc37a;
+}
+
+.aug-group-s .aug-group-title {
+  color: var(--tier-s);
+}
+
+.aug-group-a .aug-group-title {
+  color: var(--tier-a);
+}
+
+.aug-group-b .aug-group-title {
+  color: var(--tier-b);
+}
+
+.aug-group-c .aug-group-title {
+  color: var(--tier-c);
+}
+
+.aug-group-other .aug-group-title {
+  color: var(--text-2);
+}
+
+.aug-group-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.aug-tier-badge {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 27px;
+  height: 23px;
+  padding: 0 7px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-family: var(--font-display);
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.aug-tier-badge.aug-tier-op {
+  color: #2b1400;
+  background: linear-gradient(135deg, #ffefb8 0%, #ffc266 52%, #ff8e5a 100%);
+  border-color: rgba(255, 239, 184, 0.84);
+  box-shadow: 0 0 12px -2px rgba(255, 160, 90, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.aug-tier-badge.aug-tier-s {
+  color: #2a2200;
+  background: linear-gradient(135deg, #fff49c 0%, #fce100 55%, #e3c700 100%);
+  border-color: rgba(255, 244, 156, 0.8);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.aug-tier-badge.aug-tier-a {
+  color: #1e0b3a;
+  background: linear-gradient(135deg, #d9c7ff 0%, #b18cff 55%, #9270ee 100%);
+  border-color: rgba(217, 199, 255, 0.68);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.aug-tier-badge.aug-tier-b {
+  color: #051c36;
+  background: linear-gradient(135deg, #a6d8ff 0%, #5ab0ff 55%, #3e92e6 100%);
+  border-color: rgba(166, 216, 255, 0.7);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.aug-tier-badge.aug-tier-c {
+  color: #06290c;
+  background: linear-gradient(135deg, #b4ecaa 0%, #6ccb5f 55%, #4aa63f 100%);
+  border-color: rgba(180, 236, 170, 0.66);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.aug-tier-badge.aug-tier-other {
+  color: var(--text-3);
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--border);
+  text-shadow: none;
+}
+
+.aug-card {
+  position: relative;
+  min-width: 0;
+  padding: 10px 11px 11px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  border-left: 3px solid rgba(255, 255, 255, 0.2);
+  border-radius: var(--radius-lg);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.052), rgba(255, 255, 255, 0.015)),
+    rgba(39, 39, 39, 0.5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.055), 0 8px 22px -16px rgba(0, 0, 0, 0.55);
+  /* 无模糊玻璃 + 离屏跳过：列表项逐个 contain / content-visibility */
+  contain: content;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 170px;
+  transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+
+.aug-card:hover {
+  border-top-color: rgba(255, 255, 255, 0.14);
+  border-right-color: rgba(255, 255, 255, 0.14);
+  border-bottom-color: rgba(255, 255, 255, 0.14);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.072), rgba(255, 255, 255, 0.02)),
+    rgba(38, 38, 48, 0.56);
+}
+
+.aug-card.aug-edge-op {
+  border-left-color: #ffb45c;
+}
+
+.aug-card.aug-edge-s {
+  border-left-color: var(--tier-s);
+}
+
+.aug-card.aug-edge-a {
+  border-left-color: var(--tier-a);
+}
+
+.aug-card.aug-edge-b {
+  border-left-color: var(--tier-b);
+}
+
+.aug-card.aug-edge-c {
+  border-left-color: var(--tier-c);
+}
+
+.aug-card.aug-edge-other {
+  border-left-color: rgba(255, 255, 255, 0.22);
+}
+
+.aug-card-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.aug-icon {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  object-fit: cover;
+  background: linear-gradient(145deg, #303030, #1e1e1e);
+  font-size: 14px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.aug-card-title {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.aug-name {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #ffffff;
+  word-break: break-word;
+}
+
+.aug-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.aug-rarity {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-2);
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.aug-rarity.aug-rarity-gold {
+  color: #ffe98a;
+  border-color: rgba(252, 225, 0, 0.32);
+  background: rgba(252, 225, 0, 0.1);
+}
+
+.aug-rarity.aug-rarity-silver {
+  color: #e8e8e8;
+  border-color: rgba(214, 222, 235, 0.3);
+  background: rgba(214, 222, 235, 0.09);
+}
+
+.aug-rarity.aug-rarity-prismatic {
+  color: #f4ddff;
+  border-color: rgba(190, 160, 255, 0.42);
+  background: linear-gradient(135deg, rgba(244, 114, 182, 0.16), rgba(96, 205, 255, 0.15), rgba(177, 140, 255, 0.18));
+}
+
+.aug-rarity.aug-rarity-unknown {
+  color: var(--text-3);
+}
+
+.aug-desc {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.075);
+  color: var(--text-2);
+  font-size: 11px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* -------------------- 强化符文：内容元素玻璃态（.aug-page 作用域） --------------------
+   白玻璃底（sheen + 白 0.05 + 中性压暗 0.07）+ 无模糊（列表项不叠加 backdrop-filter）+ 0.12 高光描边 + inset 高光；
+   hover 相对增强（白 0.065 / 压暗 0.10），不回到灰色实底。 */
+.aug-page .aug-card {
+  border-color: rgba(255, 255, 255, 0.12);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.022)),
+    rgba(255, 255, 255, 0.05),
+    rgba(18, 18, 20, 0.07);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 10px 26px -20px rgba(0, 0, 0, 0.55);
+}
+
+.aug-page .aug-card:hover {
+  border-top-color: rgba(255, 255, 255, 0.17);
+  border-right-color: rgba(255, 255, 255, 0.17);
+  border-bottom-color: rgba(255, 255, 255, 0.17);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.088), rgba(255, 255, 255, 0.028)),
+    rgba(255, 255, 255, 0.065),
+    rgba(20, 20, 24, 0.1);
+}
+
+/* 符文说明条 / 稀有度胶囊：玻璃填充 + 高光边 */
+.aug-page .aug-notice {
+  border-color: rgba(96, 205, 255, 0.22);
+  background: linear-gradient(180deg, rgba(96, 205, 255, 0.1), rgba(96, 205, 255, 0.035));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.aug-page .aug-rarity {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.055);
+}
+
+.aug-page .aug-rarity.aug-rarity-gold {
+  border-color: rgba(252, 225, 0, 0.34);
+  background: rgba(252, 225, 0, 0.08);
+}
+
+.aug-page .aug-rarity.aug-rarity-silver {
+  border-color: rgba(214, 222, 235, 0.32);
+  background: rgba(214, 222, 235, 0.075);
+}
+
+.aug-page .aug-rarity.aug-rarity-prismatic {
+  border-color: rgba(190, 160, 255, 0.44);
+  background: linear-gradient(135deg, rgba(244, 114, 182, 0.12), rgba(96, 205, 255, 0.11), rgba(177, 140, 255, 0.13));
+}
+
+.aug-page .aug-tier-badge.aug-tier-other {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.055);
+}
+
+.aug-page .aug-group-count {
+  color: rgba(255, 255, 255, 0.68);
+}

@@ -1,0 +1,288 @@
+/* 英雄详情 / 合成推荐「出装」列表（op.gg 模型：来源 tab + 类别 chips + 搜索 + 排序表 + 分页） */
+.champ-build-rank {
+  gap: 8px;
+}
+
+.build-list-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.build-list-tabs {
+  flex: 0 1 auto;
+  max-width: 100%;
+  padding: 2px;
+}
+
+.build-list-tab {
+  gap: 4px;
+  min-height: 26px;
+  padding: 4px 10px;
+  font-size: 10.5px;
+}
+
+.build-list-tab .segment-count {
+  min-width: 14px;
+  height: 15px;
+  padding: 0 3px;
+  font-size: 8.5px;
+}
+
+.build-list-search {
+  flex: 1 1 130px;
+  min-width: 120px;
+}
+
+.build-list-search .search-input {
+  height: 30px;
+  padding-left: 27px;
+  padding-right: 32px;
+  font-size: 10.5px;
+}
+
+.build-list-search .search-icon {
+  left: 9px;
+  font-size: 13px;
+}
+
+.build-list-search .search-clear {
+  width: 24px;
+  height: 24px;
+  font-size: 14px;
+}
+
+.build-list-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
+.build-category-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+
+.build-cat-chip,
+.build-order-toggle,
+.build-pager-btn {
+  font-family: inherit;
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), transform 100ms var(--ease);
+}
+
+.build-cat-chip:hover,
+.build-order-toggle:hover,
+.build-pager-btn:hover:not(:disabled) {
+  color: #ffffff;
+  background: var(--control-fill-hover, rgba(255, 255, 255, 0.083));
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.build-cat-chip:active,
+.build-order-toggle:active,
+.build-pager-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.build-cat-chip.is-active {
+  color: #ffffff;
+  background: var(--accent-soft);
+  border-color: rgba(96, 205, 255, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.build-order-toggle {
+  flex: 0 0 auto;
+  color: var(--text-2);
+}
+
+.build-list-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.build-table-wrap {
+  overflow-x: auto;
+  min-width: 0;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.02);
+  scrollbar-width: thin;
+}
+
+.build-table {
+  width: 100%;
+  min-width: 320px;
+  border-collapse: collapse;
+  font-size: 10px;
+}
+
+.build-table th,
+.build-table td {
+  padding: 5px 4px;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.build-table thead th {
+  padding-top: 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  color: var(--text-3);
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.build-table th.build-col-items,
+.build-table td.build-col-items {
+  padding-left: 8px;
+  text-align: left;
+}
+
+.build-table th.build-col-num,
+.build-table td.build-col-num {
+  text-align: right;
+}
+
+.build-table td.build-col-num {
+  color: #ffffff;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.build-list-row + .build-list-row td {
+  border-top: 1px solid rgba(255, 255, 255, 0.045);
+}
+
+.build-sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 2px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-3);
+  font-family: inherit;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+
+.build-sort-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.build-sort-btn.is-active {
+  color: #ffffff;
+}
+
+.build-sort-arrow {
+  color: var(--accent);
+  font-size: 9px;
+  line-height: 1;
+}
+
+.build-list-items {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+}
+
+.build-list-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.build-list-item-name {
+  max-width: 92px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-2);
+  font-size: 9.5px;
+  font-weight: 500;
+}
+
+.build-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 9.5px;
+}
+
+.build-pager-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.build-pager-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.build-pager-info {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.build-list-empty {
+  margin: 0;
+}
+
+@media (max-width: 420px) {
+  .build-list-tab {
+    padding: 4px 7px;
+    font-size: 10px;
+  }
+
+  .build-table th,
+  .build-table td {
+    padding: 4px 3px;
+  }
+
+  .build-table thead th {
+    font-size: 8.5px;
+  }
+
+  .build-sort-btn {
+    font-size: 8.5px;
+  }
+
+  .build-table td.build-col-num {
+    font-size: 9.5px;
+  }
+}
+
+/* 出装排行表格：玻璃容器（0.1 高光描边 + 0.03 填充 + inset 高光） */
+.champions-page .build-table-wrap {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.03);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.champions-page .build-table thead th {
+  color: rgba(255, 255, 255, 0.66);
+}

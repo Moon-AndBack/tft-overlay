@@ -1,0 +1,451 @@
+/* M4-favorites：收藏 / 对比页专属样式（延续旧版前端样式第 11 节，行为与类名保持对齐）。 */
+
+/* ------------------------------ 11. 收藏 / 对比页 ------------------------------ */
+.favorites-page {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.favorites-page > .page-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.favorites-page > .page-scroll > * {
+  flex-shrink: 0;
+}
+
+.fav-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fav-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.fav-list-summary {
+  padding: 0 2px;
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+
+.fav-list-summary strong {
+  color: var(--text-2);
+}
+
+.fav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fav-card {
+  min-width: 0;
+}
+
+.fav-saved {
+  margin-top: 4px;
+  font-size: 9.5px;
+  line-height: 1.4;
+}
+
+.fav-card .comp-card-actions .btn-xs {
+  min-height: 28px;
+  padding: 5px 9px;
+}
+
+.fav-detail-page {
+  padding-bottom: 0;
+}
+
+.compare-page {
+  gap: 9px;
+}
+
+.compare-view {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.compare-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 11px;
+}
+
+.compare-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10px;
+}
+
+.compare-picker-head .section-title {
+  font-size: 11.5px;
+}
+
+.compare-candidates {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 200px;
+  overflow-y: auto;
+  padding-right: 2px;
+  scrollbar-width: thin;
+}
+
+.compare-pick {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 6px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-2);
+  font-family: inherit;
+  font-size: 11px;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), transform 100ms var(--ease);
+}
+
+.compare-pick:hover {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+}
+
+.compare-pick:active {
+  transform: scale(0.99);
+}
+
+.compare-pick.is-selected {
+  border-color: rgba(96, 205, 255, 0.48);
+  background: rgba(96, 205, 255, 0.11);
+  color: #ffffff;
+  box-shadow: inset 0 0 0 1px rgba(96, 205, 255, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.pick-order {
+  flex: 0 0 21px;
+  width: 21px;
+  height: 21px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.075);
+  color: var(--text-3);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.compare-pick.is-selected .pick-order {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 0 10px -2px rgba(96, 205, 255, 0.7);
+}
+
+.pick-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.pick-src {
+  flex: 0 0 auto;
+  padding: 1px 5px;
+  border: 1px solid rgba(252, 225, 0, 0.3);
+  border-radius: 5px;
+  background: rgba(252, 225, 0, 0.1);
+  color: #ffe98a;
+  font-size: 8.5px;
+  font-weight: 600;
+}
+
+.compare-hint {
+  margin-top: 2px;
+}
+
+.compare-table-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.compare-table-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.compare-table {
+  width: 100%;
+  min-width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 10.5px;
+}
+
+.compare-table th,
+.compare-table td {
+  padding: 6px 4px;
+  text-align: center;
+  vertical-align: middle;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  word-break: break-word;
+}
+
+.compare-table thead th {
+  padding: 9px 4px 8px;
+  vertical-align: top;
+  background: rgba(255, 255, 255, 0.035);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.compare-table .cmp-label-col {
+  width: 58px;
+  min-width: 58px;
+}
+
+.compare-table thead th.cmp-label-col {
+  padding-left: 8px;
+  text-align: left;
+  vertical-align: bottom;
+  color: var(--text-3);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.compare-table tbody th {
+  width: 58px;
+  min-width: 58px;
+  padding-left: 8px;
+  text-align: left;
+  color: var(--text-3);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.compare-table tbody td {
+  color: var(--text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.compare-table tbody tr:hover td {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.cmp-col-head {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 0 2px;
+}
+
+.cmp-col-name {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  max-width: 100%;
+  color: var(--text);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.3;
+  word-break: break-word;
+}
+
+.cmp-remove {
+  position: absolute;
+  top: -4px;
+  right: -2px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-2);
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.cmp-remove:hover {
+  background: rgba(255, 153, 164, 0.3);
+  color: #ffd4da;
+}
+
+.cmp-section-row td {
+  padding: 7px 9px 5px !important;
+  text-align: left !important;
+  background: rgba(96, 205, 255, 0.075);
+  border-top: 1px solid rgba(96, 205, 255, 0.14);
+  border-bottom: 1px solid rgba(96, 205, 255, 0.08);
+  color: #99ebff !important;
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.cmp-legend {
+  margin-left: 4px;
+  font-size: 8.5px;
+  font-weight: 400;
+}
+
+.cmp-common-cell {
+  padding: 7px !important;
+  text-align: left !important;
+}
+
+.cmp-common-cell .trait-list {
+  justify-content: flex-start;
+}
+
+.cmp-trait-cell {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.cmp-trait-cell .trait-list,
+.cmp-trait-cell .cmp-partial-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3px;
+}
+
+.cmp-trait-cell .trait-chip {
+  max-width: 100%;
+  padding: 2px 5px 2px 2px;
+  font-size: 9px;
+}
+
+.cmp-trait-cell .trait-chip .trait-icon {
+  width: 14px;
+  height: 14px;
+}
+
+.cmp-trait-cell .trait-name {
+  max-width: 4.8em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cmp-partial-label {
+  font-size: 8.5px;
+}
+
+.cmp-heroes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px 5px;
+  padding-top: 4px;
+}
+
+.cmp-heroes .unit-star {
+  bottom: -4px;
+  font-size: 6.5px;
+  line-height: 9px;
+}
+
+.cmp-heroes .unit-core-dot {
+  top: -3px;
+  left: -3px;
+  padding: 0 2px;
+  font-size: 7px;
+}
+
+.cmp-hero-count {
+  margin-top: 5px;
+  font-size: 9px;
+}
+
+/* -------------------- 收藏 / 对比页：内容元素玻璃态（.favorites-page 作用域） --------------------
+   .card / .card-soft 与 .comp-card 由 shared.css / comp-card.css 统一处理；
+   这里补充候选行、序号、来源徽章、表格头等玻璃细节，selected 态在玻璃配方上相对增强。 */
+.favorites-page .compare-pick {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.035);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.favorites-page .compare-pick:hover {
+  border-color: rgba(255, 255, 255, 0.17);
+  background: rgba(255, 255, 255, 0.055);
+}
+
+.favorites-page .compare-pick.is-selected {
+  border-color: rgba(96, 205, 255, 0.5);
+  background: linear-gradient(180deg, rgba(96, 205, 255, 0.16), rgba(96, 205, 255, 0.05));
+}
+
+.favorites-page .pick-order {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.favorites-page .pick-src {
+  border-color: rgba(252, 225, 0, 0.32);
+  background: rgba(252, 225, 0, 0.08);
+}
+
+.favorites-page .compare-table thead th {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.favorites-page .compare-table tbody tr:hover td {
+  background: rgba(255, 255, 255, 0.015);
+}
+
+.favorites-page .cmp-remove {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.favorites-page .cmp-section-row td {
+  background: rgba(96, 205, 255, 0.06);
+}
+
+.favorites-page .state-box {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.018)),
+    rgba(255, 255, 255, 0.035),
+    rgba(18, 18, 20, 0.05);
+}

@@ -1,0 +1,126 @@
+/* ------------------------------ 4. 通用工具 / 布局 ------------------------------ */
+.muted {
+  color: var(--text-3);
+}
+
+.text-gold {
+  color: var(--gold);
+}
+
+.text-warn {
+  color: var(--amber);
+}
+
+.text-danger {
+  color: #ffbcc4;
+}
+
+.text-success {
+  color: #a6e39a;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.row-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.wrap {
+  flex-wrap: wrap;
+}
+
+.flex-1 {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.selectable {
+  user-select: text;
+}
+
+.divider {
+  height: 1px;
+  margin: 9px 0;
+  border: none;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.02));
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.055);
+  color: var(--text-2);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.list-summary {
+  margin: 0 2px 2px;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--text-3);
+}
+
+.list-summary strong {
+  color: var(--text-2);
+  font-weight: 700;
+}
+
+.dot-sep {
+  margin: 0 1px;
+  color: var(--text-3);
+  opacity: 0.6;
+}
+
+.comps-overview {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  color: var(--text-3);
+  font-size: 9.5px;
+  line-height: 1.5;
+}
+
+.overview-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 5px;
+}
+
+.overview-line strong {
+  color: var(--text-2);
+  font-weight: 700;
+}
+
+.overview-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}

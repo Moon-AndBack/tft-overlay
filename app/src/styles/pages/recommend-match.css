@@ -1,0 +1,488 @@
+/* 合成推荐页 · C 子标签「阵容匹配」：已选 chips、匹配结果卡片、roster、阵容摘要（主力/灵活位/装备）
+   （M4-recommend 维护；由 styles/index.css 引入） */
+
+/* C 子标签 · 按已有英雄匹配阵容 */
+
+/* 费用筛选行（chips 复用全局 .cost-chip）：只筛选可选英雄，不影响已选与匹配结果 */
+.rec-cost-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin: 7px 0 2px;
+}
+
+.rec-cost-count {
+  margin-left: auto;
+}
+
+.rec-cost-count,
+.rec-cost-note {
+  font-size: 9.5px;
+  line-height: 1.45;
+}
+
+.rec-chosen {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 1px;
+  padding: 8px 9px;
+  border: 1px dashed rgba(255, 255, 255, 0.13);
+  border-radius: var(--radius);
+  background: rgba(0, 0, 0, 0.16);
+  min-width: 0;
+}
+
+.rec-chosen-empty {
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+.rec-chosen-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.rec-chosen-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 2px 3px 2px 3px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.rec-chosen-name {
+  max-width: 96px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.rec-chosen-remove {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-2);
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.rec-chosen-remove:hover {
+  background: rgba(255, 153, 164, 0.28);
+  color: #ffd4da;
+}
+
+.rec-chosen-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 9.5px;
+  line-height: 1.45;
+}
+
+.rec-match-results {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.rec-match-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.rec-match-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  padding: 11px 11px 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-left: 3px solid rgba(255, 255, 255, 0.22);
+  border-radius: var(--radius-lg);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.015) 48%),
+    rgba(40, 40, 40, 0.5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 10px 24px -16px rgba(0, 0, 0, 0.6);
+  /* 无模糊玻璃 + 离屏跳过：列表项逐个 contain / content-visibility */
+  contain: content;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 200px;
+  cursor: pointer;
+  transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease), box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+
+.rec-match-card:hover {
+  border-top-color: rgba(255, 255, 255, 0.16);
+  border-right-color: rgba(255, 255, 255, 0.16);
+  border-bottom-color: rgba(255, 255, 255, 0.16);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.02) 48%),
+    rgba(46, 46, 46, 0.56);
+}
+
+.rec-match-card:active {
+  transform: scale(0.995);
+}
+
+.rec-match-card.is-expanded {
+  border-top-color: rgba(96, 205, 255, 0.24);
+  border-right-color: rgba(96, 205, 255, 0.24);
+  border-bottom-color: rgba(96, 205, 255, 0.24);
+  background:
+    linear-gradient(180deg, rgba(96, 205, 255, 0.07), rgba(255, 255, 255, 0.016)),
+    rgba(46, 46, 46, 0.56);
+}
+
+.rec-match-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.rec-match-title {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.rec-match-name {
+  margin: 0 0 3px;
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #ffffff;
+  word-break: break-word;
+}
+
+.rec-match-sub {
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+.rec-match-score {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+}
+
+.rec-match-score strong {
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.rec-match-score .muted {
+  font-size: 8.5px;
+  line-height: 1.2;
+}
+
+.rec-match-bar {
+  height: 4px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.rec-match-bar-fill {
+  display: block;
+  width: var(--bar-pct, 0%);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+
+.rec-roster {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.rec-roster-unit {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 2px 6px 2px 2px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.03);
+  line-height: 1.25;
+}
+
+.rec-roster-unit.is-hit {
+  border-color: rgba(108, 203, 95, 0.32);
+  background: rgba(108, 203, 95, 0.09);
+}
+
+.rec-roster-unit.is-missing {
+  opacity: 0.56;
+  border-style: dashed;
+  background: rgba(0, 0, 0, 0.14);
+}
+
+.rec-roster-unit.is-core {
+  border-color: rgba(252, 225, 0, 0.3);
+}
+
+.rec-roster-unit.is-flex {
+  border-color: rgba(96, 205, 255, 0.32);
+}
+
+.rec-roster-unit.is-flex .rec-roster-name {
+  color: #99ebff;
+}
+
+.rec-roster-unit.is-core.is-flex {
+  border-color: rgba(252, 225, 0, 0.32);
+}
+
+.rec-roster-name {
+  max-width: 72px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-2);
+  font-size: 9.5px;
+  font-weight: 600;
+}
+
+.rec-roster-unit.is-hit .rec-roster-name {
+  color: var(--text);
+}
+
+.rec-roster-flag {
+  flex: 0 0 auto;
+  font-size: 8px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.rec-roster-unit.is-hit .rec-roster-flag {
+  color: #a6e39a;
+}
+
+.rec-roster-unit.is-missing .rec-roster-flag {
+  color: var(--text-3);
+}
+
+.rec-match-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-top: 7px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.08);
+  font-size: 9.5px;
+}
+
+.rec-match-foot .btn-xs {
+  min-height: 26px;
+  flex: 0 0 auto;
+}
+
+.rec-match-extra {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-top: 9px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.09);
+  min-width: 0;
+}
+
+.rec-summary-traits {
+  margin-bottom: 1px;
+}
+
+.rec-summary-title {
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+}
+
+.rec-summary-units {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-width: 0;
+}
+
+.rec-summary-unit {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  padding: 3px 7px 3px 2px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.rec-summary-unit.is-core {
+  border-color: rgba(252, 225, 0, 0.24);
+  background: rgba(252, 225, 0, 0.05);
+}
+
+.rec-summary-unit-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rec-summary-unit-name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 3px;
+  color: var(--text);
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.rec-summary-unit-name .tag {
+  padding: 0 4px;
+  border-radius: 4px;
+  font-size: 7.5px;
+  line-height: 1.5;
+}
+
+.rec-summary-star {
+  color: #ffe566;
+  font-size: 8px;
+  letter-spacing: -0.5px;
+  white-space: nowrap;
+}
+
+.rec-summary-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.rec-summary-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  padding: 1px 4px 1px 1px;
+  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.2);
+  color: var(--text-3);
+  font-size: 8px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.rec-summary-item span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* -------------------- 推荐页 · 阵容匹配：玻璃态（.rec-page 作用域） --------------------
+   匹配卡片白玻璃（sheen + 白 0.05 + 压暗 0.07）+ 0.12 高光描边 + 无模糊（列表项不叠加 backdrop-filter）；
+   hover / 展开在玻璃配方上相对增强；已选 / roster / 摘要 chip 同步玻璃化。 */
+.rec-page .rec-match-card {
+  border-color: rgba(255, 255, 255, 0.12);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.068), rgba(255, 255, 255, 0.02) 48%, rgba(255, 255, 255, 0.009)),
+    rgba(255, 255, 255, 0.05),
+    rgba(18, 18, 20, 0.07);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 12px 30px -20px rgba(0, 0, 0, 0.55);
+}
+
+.rec-page .rec-match-card:hover {
+  border-color: rgba(255, 255, 255, 0.17);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.085), rgba(255, 255, 255, 0.026) 48%, rgba(255, 255, 255, 0.012)),
+    rgba(255, 255, 255, 0.065),
+    rgba(20, 20, 24, 0.1);
+}
+
+.rec-page .rec-match-card.is-expanded {
+  border-top-color: rgba(96, 205, 255, 0.3);
+  border-right-color: rgba(96, 205, 255, 0.3);
+  border-bottom-color: rgba(96, 205, 255, 0.3);
+  background:
+    linear-gradient(180deg, rgba(96, 205, 255, 0.1), rgba(255, 255, 255, 0.02) 60%),
+    rgba(255, 255, 255, 0.04),
+    rgba(20, 20, 24, 0.08);
+}
+
+.rec-page .rec-chosen {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.rec-page .rec-chosen-chip,
+.rec-page .rec-summary-unit,
+.rec-page .rec-roster-unit {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.rec-page .rec-chosen-remove {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+/* 语义态在上面的玻璃底之后重新声明，保持相对层次 */
+.rec-page .rec-roster-unit.is-hit {
+  border-color: rgba(108, 203, 95, 0.34);
+  background: rgba(108, 203, 95, 0.1);
+}
+
+.rec-page .rec-roster-unit.is-missing {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.rec-page .rec-roster-unit.is-core {
+  border-color: rgba(252, 225, 0, 0.32);
+}
+
+.rec-page .rec-roster-unit.is-flex {
+  border-color: rgba(96, 205, 255, 0.34);
+}
+
+.rec-page .rec-summary-unit.is-core {
+  border-color: rgba(252, 225, 0, 0.28);
+  background: rgba(252, 225, 0, 0.06);
+}
+
+.rec-page .rec-summary-item {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.rec-page .rec-match-bar {
+  background: rgba(255, 255, 255, 0.06);
+}

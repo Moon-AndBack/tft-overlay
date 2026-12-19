@@ -1,0 +1,183 @@
+/* 标题栏内导航：功能模块的紧凑图标按钮，与品牌区/状态刷新控件/窗口按钮同一行（不占独立行、无独立滚动条）。
+   Win11 风格分段控件：容器 1px 描边 + 圆角框住 6 个图标 tab，底色保持透明（仅极低不透明度浅白）；
+   hover 为极弱浅白填充；active 用 Accent 描边 + 极弱 Accent 填充 + Accent 图标表达，无下划线、无发光。 */
+.nav-tabs {
+  /* 分段控件局部描边/填充色（仅本文件使用，不写入 tokens.css）：
+     中性描边保证在透明标题栏与明亮壁纸上仍清晰可见，active 描边取 Accent 蓝。 */
+  --nav-segment-border: rgba(255, 255, 255, 0.16);
+  --nav-segment-border-hover: rgba(255, 255, 255, 0.26);
+  --nav-segment-active-border: rgba(96, 205, 255, 0.78);
+  --nav-segment-active-fill: rgba(96, 205, 255, 0.12);
+  flex: 0 0 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--gap-1);
+  margin: 0;
+  padding: 2px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--nav-segment-border);
+  border-radius: var(--radius);
+  overflow: visible;
+}
+
+.nav-tab {
+  position: relative;
+  flex: 0 0 auto;
+  width: var(--titlebar-control-h);
+  height: var(--titlebar-control-h);
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-3);
+  font-family: inherit;
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease), border-color var(--dur) var(--ease), transform 110ms var(--ease);
+}
+
+.nav-tab:hover {
+  color: var(--text);
+  background: var(--control-fill-hover);
+  border-color: var(--nav-segment-border-hover);
+}
+
+.nav-tab:focus-visible {
+  outline-offset: 1px;
+}
+
+.nav-tab:active {
+  transform: scale(0.95);
+}
+
+/* 选中态由分段内侧边框表达：Accent 描边 + 极弱 Accent 填充（取代旧的下划线指示器）。 */
+.nav-tab.is-active {
+  color: var(--accent);
+  background: var(--nav-segment-active-fill);
+  border-color: var(--nav-segment-active-border);
+}
+
+.nav-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  font-size: 14px;
+  line-height: 1;
+  color: currentColor;
+  pointer-events: none;
+}
+
+.nav-icon svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+  pointer-events: none;
+}
+
+/* 标题栏「实时数据刷新」紧凑控件：状态圆点（完整状态在 title/aria-label）+ 刷新图标按钮。
+   原独立状态栏行已整体移除；折叠态标题栏仍保留本控件。 */
+.titlebar-status {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-1);
+  padding: 2px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+
+.titlebar-status.has-error {
+  border-color: rgba(255, 153, 164, 0.42);
+  background: rgba(255, 153, 164, 0.07);
+}
+
+/* 状态圆点：成功（实时/缓存回退/本地）=success 绿 / 加载中=caution 黄+脉冲 / 失败=critical 红 / 空闲=中性 */
+.status-indicator {
+  position: relative;
+  flex: 0 0 auto;
+  width: 18px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  cursor: default;
+}
+
+.status-indicator::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.54);
+  transition: background var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+
+.status-indicator.is-idle::before {
+  background: rgba(255, 255, 255, 0.46);
+}
+
+.status-indicator.is-success::before {
+  background: var(--success);
+  box-shadow: 0 0 0 2px var(--success-soft);
+}
+
+.status-indicator.is-loading::before {
+  background: var(--caution);
+  animation: tft-pulse 1s ease-in-out infinite;
+}
+
+.status-indicator.is-error::before {
+  background: var(--critical);
+  box-shadow: 0 0 0 2px var(--critical-soft);
+}
+
+.titlebar-refresh {
+  flex: 0 0 auto;
+  width: var(--titlebar-control-h);
+  height: var(--titlebar-control-h);
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease), border-color var(--dur) var(--ease), transform 100ms var(--ease);
+}
+
+.titlebar-refresh svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+
+.titlebar-refresh:hover {
+  background: var(--control-fill-hover);
+  border-color: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+}
+
+.titlebar-refresh:active {
+  transform: scale(0.92);
+}
+
+.titlebar-refresh:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.titlebar-refresh.is-spinning svg {
+  animation: tft-spin 0.8s linear infinite;
+}

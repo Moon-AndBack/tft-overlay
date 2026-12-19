@@ -1,0 +1,222 @@
+/* 站位棋盘（M2a 自旧版前端样式第 10 节后半） */
+
+/* 站位棋盘：毛玻璃棋盘格 + 前后排标注 */
+.positioning-section {
+  gap: 9px;
+}
+
+.board {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 9px 8px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-lg);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.018)),
+    rgba(255, 255, 255, 0.03),
+    rgba(18, 18, 20, 0.05);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 0 20px rgba(0, 0, 0, 0.16);
+}
+
+/* 无 backdrop-filter 环境：高不透明兜底 */
+@supports not (backdrop-filter: blur(1px)) {
+  .board {
+    background: rgba(34, 34, 36, 0.94);
+  }
+}
+
+/* 六边形交错棋盘（U8，仅视觉）：行宽 R、标签 22px、间距 g=4px、列数 C（.board 内联 --board-2c=2C、--board-2c1=2C+1）。
+   所有行的格子区统一宽 W = (2C * (R - 22 - g) - g) / (2C + 1)（width 的 100% 相对 .board-row 包含块），
+   由此留出半格空间 H = (W + g) / (2C) 且 W + H = R - 22 - g（不溢出）。
+   显示顺序第 2、4 排（.is-offset .board-row-cells）用 transform 右移半格 (100% + g)/(2C) = H，
+   偏移后右边界恰好贴齐 .board-row 右缘；相邻展示排精确错开半格（翻转顺序后仍成立）。 */
+.board-row {
+  --board-row-gap: 4px;
+  display: flex;
+  align-items: stretch;
+  gap: var(--board-row-gap);
+  min-width: 0;
+}
+
+.board-row-label {
+  flex: 0 0 22px;
+  width: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.045);
+  color: var(--text-3);
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  writing-mode: vertical-rl;
+}
+
+.board-row-label.is-front {
+  color: #ffc0b8;
+  border-color: rgba(255, 130, 120, 0.22);
+  background: rgba(255, 153, 164, 0.1);
+}
+
+.board-row-label.is-back {
+  color: #99ebff;
+  border-color: rgba(96, 205, 255, 0.22);
+  background: rgba(96, 205, 255, 0.1);
+}
+
+.board-row-cells {
+  flex: 0 0 auto;
+  width: calc((var(--board-2c, 14) * (100% - 22px - var(--board-row-gap, 4px)) - var(--board-row-gap, 4px)) / var(--board-2c1, 15));
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--board-cols, 7), minmax(0, 1fr));
+  gap: var(--board-row-gap, 4px);
+}
+
+/* 显示顺序第 2、4 排右移半格（front_to_back / back_to_front 翻转后均保持相邻排交错） */
+.board-row.is-offset .board-row-cells {
+  transform: translateX(calc((100% + var(--board-row-gap, 4px)) / var(--board-2c, 14)));
+}
+
+.board-cell {
+  position: relative;
+  min-width: 0;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+}
+
+.board-cell.is-empty {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.045);
+}
+
+/* 毛玻璃棋盘格：奇偶行列交替明暗 */
+.board-row:nth-child(even) .board-cell.is-empty:nth-child(odd),
+.board-row:nth-child(odd) .board-cell.is-empty:nth-child(even) {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.board-cell.is-occupied {
+  border: 1px solid rgba(96, 205, 255, 0.3);
+  background:
+    linear-gradient(180deg, rgba(96, 205, 255, 0.1), rgba(96, 205, 255, 0.03)),
+    rgba(255, 255, 255, 0.03),
+    rgba(18, 18, 20, 0.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.board-unit {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  padding: 1px 1px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+}
+
+.board-unit-img {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  object-fit: cover;
+  font-size: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+/* 棋盘棋子费用着色（U8）：padding 2px 露出费用渐变色环，边框取费用色 */
+.board-cell[class*="cost-"] .board-unit-img {
+  padding: 2px;
+  border-color: var(--cost-color);
+  background: var(--cost-ring);
+  box-shadow: 0 0 7px -2px var(--cost-glow), 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.board-unit.is-core .board-unit-img {
+  border-color: rgba(252, 225, 0, 0.9);
+  box-shadow: 0 0 0 1.5px rgba(252, 225, 0, 0.42), 0 0 8px -1px rgba(252, 225, 0, 0.42);
+}
+
+/* 棋盘格解锁角标（U8）：左上角小「解」标，避开右上角星级 */
+.board-unit > .unlock-badge {
+  top: -1px;
+  left: -1px;
+  right: auto;
+  min-width: 12px;
+  height: 12px;
+  padding: 0 2px;
+  border-radius: 4px;
+  font-size: 7px;
+}
+
+.board-unit-star {
+  position: absolute;
+  top: 1px;
+  right: 2px;
+  padding: 0 2px;
+  border: 1px solid rgba(252, 225, 0, 0.26);
+  border-radius: 4px;
+  background: rgba(16, 16, 16, 0.82);
+  color: #ffe566;
+  font-size: 7px;
+  line-height: 10px;
+  letter-spacing: -1px;
+  white-space: nowrap;
+}
+
+.board-unit-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-2);
+  font-size: 8.5px;
+  line-height: 11px;
+}
+
+.board-notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 10px;
+  font-size: 9.5px;
+  line-height: 1.45;
+}
+
+.board-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 11px;
+  border: 1px dashed rgba(255, 255, 255, 0.13);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-2);
+  font-size: 11px;
+}
+
+.board-loading {
+  justify-content: flex-start;
+}
+
+.board-error {
+  border-color: rgba(255, 153, 164, 0.3);
+  background: rgba(255, 153, 164, 0.055);
+}
+
+.board-fallback-text {
+  flex: 1 1 auto;
+  line-height: 1.55;
+  word-break: break-word;
+}

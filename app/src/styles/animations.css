@@ -1,0 +1,66 @@
+/* ------------------------------ 13. 动效 / 响应式 / 降级 ------------------------------ */
+@keyframes tft-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes tft-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes tft-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes tft-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-7px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* 页面进场：默认淡入（首屏挂载 / 同页刷新 / 错误重试）；
+   切页时按导航顺序使用左右滑入（方向由 shell/pageTransition.ts 判定）。 */
+@keyframes tft-page-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes tft-page-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes tft-page-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}

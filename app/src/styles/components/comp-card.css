@@ -1,0 +1,284 @@
+/* 阵容卡片与底部对比篮浮条（M2a 自旧版前端样式第 9 节拆分；阵容页列表 / Tier 分组在 pages/comps.css） */
+
+.comp-card {
+  position: relative;
+  padding: 11px 12px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-left: 3px solid rgba(255, 255, 255, 0.28);
+  border-radius: var(--radius-lg);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.022) 46%, rgba(255, 255, 255, 0.01)),
+    rgba(255, 255, 255, 0.05),
+    rgba(18, 18, 20, 0.07);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 12px 30px -20px rgba(0, 0, 0, 0.55);
+  /* 无模糊玻璃：列表项不叠加 backdrop-filter（窗口本身是亚克力），保留填充 / 描边 / inset 高光。
+     contain 隔离布局与绘制；content-visibility 跳过离屏卡片，auto 估算记住实测尺寸，避免滚动条跳动。 */
+  contain: content;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 240px;
+  cursor: pointer;
+  outline: none;
+  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+
+.comp-card:hover {
+  border-top-color: rgba(255, 255, 255, 0.17);
+  border-right-color: rgba(255, 255, 255, 0.17);
+  border-bottom-color: rgba(255, 255, 255, 0.17);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.085), rgba(255, 255, 255, 0.026) 46%, rgba(255, 255, 255, 0.012)),
+    rgba(255, 255, 255, 0.065),
+    rgba(20, 20, 24, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 14px 32px -18px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(96, 205, 255, 0.08);
+  transform: translateY(-1px);
+}
+
+.comp-card:active {
+  transform: translateY(0) scale(0.995);
+}
+
+.comp-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* Tier 左侧色边（JS 使用 util.tierKey 输出大写 S/A/B/C/D；同时兼容小写与 none） */
+.tier-edge-s,
+.tier-edge-S,
+.comp-card.tier-edge-s,
+.comp-card.tier-edge-S,
+.fit-comp-card.tier-edge-s,
+.fit-comp-card.tier-edge-S,
+.rec-match-card.tier-edge-s,
+.rec-match-card.tier-edge-S {
+  border-left-color: var(--tier-s);
+}
+
+.tier-edge-a,
+.tier-edge-A,
+.comp-card.tier-edge-a,
+.comp-card.tier-edge-A,
+.fit-comp-card.tier-edge-a,
+.fit-comp-card.tier-edge-A,
+.rec-match-card.tier-edge-a,
+.rec-match-card.tier-edge-A {
+  border-left-color: var(--tier-a);
+}
+
+.tier-edge-b,
+.tier-edge-B,
+.comp-card.tier-edge-b,
+.comp-card.tier-edge-B,
+.fit-comp-card.tier-edge-b,
+.fit-comp-card.tier-edge-B,
+.rec-match-card.tier-edge-b,
+.rec-match-card.tier-edge-B {
+  border-left-color: var(--tier-b);
+}
+
+.tier-edge-c,
+.tier-edge-C,
+.comp-card.tier-edge-c,
+.comp-card.tier-edge-C,
+.fit-comp-card.tier-edge-c,
+.fit-comp-card.tier-edge-C,
+.rec-match-card.tier-edge-c,
+.rec-match-card.tier-edge-C {
+  border-left-color: var(--tier-c);
+}
+
+.tier-edge-d,
+.tier-edge-D,
+.comp-card.tier-edge-d,
+.comp-card.tier-edge-D,
+.fit-comp-card.tier-edge-d,
+.fit-comp-card.tier-edge-D,
+.rec-match-card.tier-edge-d,
+.rec-match-card.tier-edge-D {
+  border-left-color: var(--tier-d);
+}
+
+.tier-edge-none,
+.tier-edge-NONE,
+.comp-card.tier-edge-none,
+.fit-comp-card.tier-edge-none,
+.rec-match-card.tier-edge-none {
+  border-left-color: rgba(255, 255, 255, 0.22);
+}
+
+.comp-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-bottom: 2px;
+}
+
+.comp-card-title {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.comp-name {
+  margin: 0;
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.comp-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 5px;
+}
+
+.comp-card-actions {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.comp-card-actions .icon-btn {
+  width: 30px;
+  height: 30px;
+}
+
+.comp-card-actions .btn-xs {
+  min-height: 28px;
+  padding: 5px 9px;
+}
+
+.comp-card-traits {
+  margin-top: 2px;
+}
+
+.comp-card .unit-strip {
+  margin: 8px 0 7px;
+}
+
+/* 阵容需求徽章（v1.2：英雄强化 / 必备纹章；卡片与详情头卡共用，长名称自动换行不溢出） */
+.req-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  margin-top: 5px;
+}
+
+.req-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  min-width: 0;
+  padding: 2px 7px 2px 3px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-2);
+  font-size: 10.5px;
+  line-height: 1.35;
+}
+
+.req-badge .req-badge-icon {
+  flex: 0 0 auto;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 8px;
+}
+
+.req-badge .req-badge-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.req-badge.is-augment {
+  border-color: rgba(177, 140, 255, 0.5);
+  background: rgba(177, 140, 255, 0.14);
+  color: #e6dcff;
+}
+
+.req-badge.is-emblem {
+  border-color: rgba(252, 225, 0, 0.5);
+  background: rgba(252, 225, 0, 0.12);
+  color: #ffe98a;
+}
+
+.req-badge.is-other {
+  border-color: rgba(255, 255, 255, 0.14);
+  color: var(--text-2);
+}
+
+/* 底部对比篮浮条（亚克力浮层） */
+.compare-bar {
+  position: fixed;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  z-index: 60;
+  pointer-events: none;
+}
+
+.compare-bar-inner {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 9px 8px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xl);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02)),
+    rgba(39, 39, 39, 0.84);
+  box-shadow: var(--highlight), 0 16px 40px rgba(0, 0, 0, 0.5);
+  backdrop-filter: var(--blur-strong);
+}
+
+.compare-bar-info {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--text-2);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.compare-bar-info strong {
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.compare-bar-dot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: tft-pulse 1.8s ease-in-out infinite;
+}
+
+.compare-bar-actions {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.compare-bar-actions .btn-xs {
+  min-height: 28px;
+  padding: 5px 9px;
+}

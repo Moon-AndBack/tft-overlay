@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "peek",
+  "description": "贴顶收起指示条窗口：仅调用自定义命令（enter_peek / expand_from_peek），只授予 core:default 基础能力",
+  "windows": ["peek"],
+  "permissions": ["core:default"]
+}

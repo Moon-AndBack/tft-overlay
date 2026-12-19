@@ -1,0 +1,361 @@
+/* ------------------------------ 3. 应用壳（系统亚克力透明窗 + 中性深灰 tint） ------------------------------ */
+/* 应用壳：Web 内容层按 --app-radius: 8px 裁剪（与 DWM 系统圆角一致）；
+   只做裁剪，不画边框/阴影。 */
+.app {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100vh;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--app-radius);
+  /* 透明窗基底：中性玻璃薄层（--app-tint：#ffffff @ alpha 0.05），Win11 dark 亚克力的壁纸色自然透出、不发灰，
+     与标题栏/筛选条的完全透明观感一致；可读性由系统亚克力的暗色 tint、文字对比度与各内容层（卡片/面板）保证。
+     无 backdrop-filter 时由 responsive.css 的 @supports 分支覆盖为高不透明深灰兜底。 */
+  background: var(--app-tint);
+}
+
+.app > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* 标题栏：无边框窗口拖拽区；品牌区与标题栏空白可拖拽，内嵌导航/窗口按钮不带 data-tauri-drag-region。
+   高度常态与折叠统一为 --titlebar-h: 44px（与 app.js 的 COLLAPSE_TITLE_HEIGHT 一致）。
+   背景完全透明（与窗口亚克力底色一致），不再有独立的不透明底色或模糊层。 */
+.titlebar {
+  flex: 0 0 var(--titlebar-h);
+  height: var(--titlebar-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  /* 组间 6px（--gap-2）：导航/状态/窗口按钮分组之间留出呼吸间距；460 宽下品牌文字被媒体查询隐藏，仍不溢出 */
+  gap: var(--gap-2);
+  padding: 0 6px 0 8px;
+  background: transparent;
+  border-bottom: 0;
+}
+
+/* 无页面级筛选条时，标题栏自身用一条极细底边线收口；
+   有筛选条的页面（.comps-toolbar 等）标题栏与筛选条之间无线无缝，由筛选条底部统一收口。 */
+.app:not(:has(.comps-toolbar, .champs-toolbar, .items-toolbar, .aug-toolbar, .rec-top)) .titlebar {
+  border-bottom: 1px solid var(--glass-line);
+}
+
+.titlebar-brand {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+}
+
+.brand-mark {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38);
+}
+
+.brand-mark svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+  pointer-events: none;
+}
+
+.titlebar-title {
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.titlebar-actions {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--gap-1);
+}
+
+.titlebar-btn {
+  height: var(--titlebar-control-h);
+  min-width: var(--titlebar-control-h);
+  padding: 0 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-2);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease), border-color var(--dur) var(--ease), transform 100ms var(--ease);
+}
+
+.titlebar-btn svg {
+  width: 13px;
+  height: 13px;
+  display: block;
+  flex: 0 0 auto;
+}
+
+.titlebar-btn:hover {
+  background: var(--control-fill-hover);
+  color: var(--text);
+}
+
+.titlebar-btn:active {
+  transform: scale(0.94);
+  background: var(--control-fill-pressed);
+}
+
+.pin-btn .pin-label {
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pin-btn.is-active {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: rgba(96, 205, 255, 0.3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.pin-btn.is-active:hover {
+  background: rgba(96, 205, 255, 0.2);
+  color: #ffffff;
+}
+
+.close-btn:hover {
+  background: #c42b1c !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #ffffff !important;
+}
+
+.close-btn:active {
+  background: #a52418 !important;
+}
+
+/* 收起为标题栏小条：按钮图标旋转 180°（上箭头 ↔ 下箭头），窗口高度由 app.js 同步缩为 --titlebar-h */
+.collapse-btn {
+  padding: 0;
+}
+
+.collapse-btn svg {
+  transition: transform var(--dur) var(--ease);
+}
+
+body.is-collapsed .collapse-btn svg {
+  transform: rotate(180deg);
+}
+
+/* 折叠态只保留标题栏（标题栏内的 7 个模块图标与状态刷新控件仍可见；点 tab 会先展开再切页）；圆角/半透明基底沿用 .app */
+body.is-collapsed .tauri-banner,
+body.is-collapsed .app-main,
+body.is-collapsed .compare-bar,
+body.is-collapsed .toast-root {
+  display: none !important;
+}
+
+body.is-collapsed .titlebar {
+  flex: 0 0 var(--titlebar-h);
+  height: var(--titlebar-h);
+  border-bottom-color: transparent;
+}
+
+/* 贴顶指示条窗口（peek）：独立 15px 置顶小窗口（index.html?peek=1），无 caption/无 DWM 阴影、
+   不依赖系统亚克力；15px 高度下为单层半透明深色底（去掉双渐变与全周 inset 描边，避免挤成
+   灰暗色带），只保留顶部 1px 柔和高光，无外投影以免被窗口边界裁切；底色取与主窗口同一色系的
+   --peek-bg（#202020 中性深灰，不透明度与程序亚克力 tint 对齐），轻微 text-shadow 保证半透明
+   底上的文字可读；吸顶语义顶部直角、底部圆角与主窗口 --app-radius 对齐；
+   高度 100% 占满窗口消除逻辑/物理像素取整缝隙，透明根页面保证圆角外不露底色。 */
+html.is-peek-window, html.is-peek-window body, html.is-peek-window #root {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+/* 挂载入场：从顶部外侧（translateY(-100%)）滑入并淡入（约 120ms）；reduced-motion 由全局规则降为 0.01ms。
+   不使用 fill-mode（both/backwards）：隐藏窗口首次非激活 show 时 WebView2 可能不推进动画时间轴，
+   带 backwards 填充会停在首帧 opacity:0 / translateY(-100%) 导致肉眼不可见（但仍可被鼠标命中）；
+   无填充时未执行/未推进的动画直接落在元素默认样式（opacity 1、translateY 0，即最终可见态）。 */
+.peek-window {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--gap-2);
+  width: 100%;
+  height: 100%;
+  padding: 0 7px;
+  overflow: hidden;
+  background: var(--peek-bg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  color: var(--text);
+  /* 22% 半透明底叠于壁纸之上，轻微文字阴影保证 15px 条内文字可读 */
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  border-radius: 0 0 var(--app-radius) var(--app-radius);
+  cursor: pointer;
+  animation: peek-slide-in 120ms var(--ease);
+}
+
+/* 展开前上滑淡出（90ms，与 PeekWindow.tsx 的 PEEK_EXIT_DURATION_MS 一致）；结束后调用 expandFromPeek */
+.peek-window.is-leaving {
+  pointer-events: none;
+  animation: peek-slide-out 90ms var(--ease) forwards;
+}
+
+.peek-window:hover,
+.peek-window:focus-visible {
+  background: var(--peek-bg-hover);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+/* 下箭头：纯装饰，绝对定位在整条的水平中点并垂直居中，不随左侧品牌文字宽度偏移；15px 条高适配 12×12（viewBox 12 描边清晰）。 */
+.peek-window [data-peek-chevron] {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  display: block;
+  transform: translate(-50%, -50%);
+  color: var(--text-2);
+}
+
+.peek-window:hover [data-peek-chevron] {
+  color: var(--text);
+}
+
+@keyframes peek-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes peek-slide-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+}
+
+.peek-brand {
+  gap: 5px;
+}
+
+/* 680px 以下全局隐藏品牌文字；指示条里保留一行标题（更高特异性），字号/行高适配 15px 条高。 */
+.peek-window .titlebar-title {
+  display: inline;
+  font-size: 11px;
+  line-height: 1;
+  color: var(--text);
+}
+
+.tauri-banner {
+  flex: 0 0 auto;
+  margin: 6px 10px 0;
+  padding: 7px 10px;
+  text-align: center;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: #ffe98a;
+  background: rgba(252, 225, 0, 0.08);
+  border: 1px solid rgba(252, 225, 0, 0.22);
+  border-radius: var(--radius);
+}
+
+.is-browser .tauri-banner {
+  border-color: rgba(252, 225, 0, 0.34);
+}
+
+/* 主内容承载层：自身不滚动（唯一滚动容器是各页 .page-scroll），
+   让固定头部（标题栏 + 页面级筛选条）与下方滚动内容区彻底分层。 */
+.app-main {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.page-root {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  /* 页面切换进场：元素按 mountKey 重建时重新播放；默认淡入，切页方向类覆盖为左右滑入；
+     无 fill-mode，结束后不保留 transform（避免影响 fixed 定位后代）。
+     prefers-reduced-motion 由 responsive.css 的全局规则统一降为 0.01ms。 */
+  animation: tft-page-fade var(--dur-page) var(--ease);
+}
+
+.page-root.page-enter-left {
+  animation-name: tft-page-in-left;
+}
+
+.page-root.page-enter-right {
+  animation-name: tft-page-in-right;
+}
+
+/* 页面根：定高 flex column = 固定头部（可选，flex: 0 0 auto）+ 唯一滚动区 .page-scroll */
+.page {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+
+/* 页面唯一滚动区：位于固定头部之下（无头部时紧贴标题栏下沿），滚动条轨道从头部下沿开始 */
+.page-scroll {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 8px 12px 26px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+}
+
+body.has-compare-bar .page-scroll {
+  padding-bottom: 92px;
+}

@@ -1,0 +1,421 @@
+/* owned by M4-item-rank; filled later */
+/* M2a 暂搬运旧版前端样式「装备页视图切换 / 装备排行视图」及对应 @media 规则；M4-item-rank 可保留或重写本文件。 */
+
+/* 装备页 · 视图切换（图鉴 / 排行） */
+.items-toolbar-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.items-toolbar-row .search-box {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* 装备页 · 段位下拉（完整 21 档；紧凑尺寸适配 460 宽工具栏不溢出） */
+.items-toolbar-row .items-tier-select {
+  flex: 0 0 auto;
+  width: 80px;
+}
+
+.items-toolbar-row .items-tier-select .select {
+  width: 100%;
+  height: 30px;
+  padding: 0 19px 0 7px;
+  font-size: 10px;
+  background-position: right 6px center;
+}
+
+.items-view-switch {
+  flex: 0 0 auto;
+  padding: 2px;
+}
+
+.items-view-switch .segment {
+  min-height: 28px;
+  padding: 4px 9px;
+  font-size: 10.5px;
+}
+
+/* 装备页 · 装备排行视图 */
+.items-rank-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* 装备排行 · 排序字段 + 升降序切换 */
+.items-rank-sort {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+
+.items-rank-sort-label {
+  color: var(--text-3);
+  font-size: 9.5px;
+  font-weight: 600;
+}
+
+.rank-sort-btn,
+.rank-sort-dir {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 24px;
+  padding: 3px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: var(--radius-pill);
+  background: var(--control-fill);
+  color: var(--text-3);
+  font-family: inherit;
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.rank-sort-btn:hover,
+.rank-sort-dir:hover {
+  color: var(--text);
+  background: var(--control-fill-hover);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.rank-sort-btn:focus-visible,
+.rank-sort-dir:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.rank-sort-btn.is-active {
+  color: #ffffff;
+  background: var(--accent-soft);
+  border-color: rgba(96, 205, 255, 0.45);
+}
+
+.rank-sort-arrow {
+  color: var(--accent);
+  font-size: 9px;
+  line-height: 1;
+}
+
+.rank-sort-dir {
+  margin-left: auto;
+  color: var(--text-2);
+}
+
+/* 装备排行 · 低样本行（< 1000 场，不参与排名） */
+.item-rank-row.is-low-sample {
+  border-style: dashed;
+  background: rgba(38, 38, 38, 0.34);
+}
+
+.item-rank-low {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px;
+  height: 21px;
+  padding: 0 4px;
+  border: 1px dashed rgba(255, 255, 255, 0.18);
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.16);
+  color: var(--text-3);
+  font-size: 8.5px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.items-rank-tabs {
+  flex-wrap: wrap;
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 2px;
+}
+
+/* 共享 Segmented 输出 .segment 子按钮（不再带 per-item items-rank-tab 类），按旧尺寸微调 */
+.items-rank-tabs .segment {
+  gap: 4px;
+  min-height: 26px;
+  padding: 4px 8px;
+  font-size: 10px;
+}
+
+.items-rank-tabs .segment-count {
+  min-width: 14px;
+  height: 15px;
+  padding: 0 3px;
+  font-size: 8.5px;
+}
+
+.items-rank-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.item-rank-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  padding: 8px 9px;
+  text-align: left;
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  border-radius: var(--radius);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.012)),
+    rgba(38, 38, 38, 0.46);
+  color: var(--text);
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+
+.item-rank-row:hover {
+  border-color: rgba(255, 255, 255, 0.16);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02)),
+    rgba(46, 46, 52, 0.52);
+  transform: translateY(-1px);
+}
+
+.item-rank-row:active {
+  transform: scale(0.995);
+}
+
+.item-rank-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.item-rank-no {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 21px;
+  height: 21px;
+  padding: 0 4px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.2);
+  color: var(--text-2);
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.item-rank-no.is-top {
+  border-color: rgba(96, 205, 255, 0.45);
+  background: rgba(96, 205, 255, 0.14);
+  color: #ffffff;
+}
+
+.item-rank-icon {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 9px;
+  object-fit: cover;
+  background: linear-gradient(145deg, #303030, #1e1e1e);
+  font-size: 13px;
+}
+
+.item-rank-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.item-rank-name-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px 6px;
+  min-width: 0;
+}
+
+.item-rank-name {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.item-rank-champ {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  max-width: 100%;
+  min-width: 0;
+  padding: 1px 5px 1px 1px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-2);
+  font-size: 9px;
+  line-height: 1.4;
+}
+
+.item-rank-champ-icon {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  object-fit: cover;
+  font-size: 7px;
+}
+
+.item-rank-champ-icon[class*="cost-"] {
+  box-shadow: 0 0 0 1px var(--cost-color);
+}
+
+.item-rank-champ-name {
+  min-width: 0;
+  max-width: 68px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.item-rank-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  min-width: 0;
+}
+
+.item-rank-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  min-width: 0;
+  padding: 3px 2px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.16);
+}
+
+.item-rank-stat-label {
+  font-size: 8.5px;
+  line-height: 1.2;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+
+.item-rank-stat strong {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 420px) {
+  .items-toolbar-row .items-tier-select {
+    width: 72px;
+  }
+
+  .items-rank-tabs .segment {
+    padding: 4px 6px;
+    font-size: 9.5px;
+  }
+
+  .items-view-switch .segment {
+    padding: 4px 7px;
+    font-size: 10px;
+  }
+
+  .item-rank-row {
+    gap: 6px;
+    padding: 7px 7px;
+  }
+
+  .item-rank-icon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .item-rank-stats {
+    gap: 3px;
+  }
+
+  .item-rank-stat-label {
+    font-size: 8px;
+  }
+
+  .item-rank-stat strong {
+    font-size: 9.5px;
+  }
+}
+
+/* -------------------- 装备排行：玻璃态列表项 / 统计格（.items-page 作用域） --------------------
+   行白玻璃 sheen + 白 0.03 + 压暗 0.05 + 0.11 高光描边；hover 相对增强；统计格改为 0.05 白玻璃。 */
+.items-page .item-rank-row {
+  border-color: rgba(255, 255, 255, 0.11);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.018)),
+    rgba(255, 255, 255, 0.03),
+    rgba(18, 18, 20, 0.05);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.items-page .item-rank-row:hover {
+  border-color: rgba(255, 255, 255, 0.17);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.024)),
+    rgba(255, 255, 255, 0.05),
+    rgba(20, 20, 24, 0.08);
+}
+
+.items-page .item-rank-row.is-low-sample {
+  border-style: dashed;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.items-page .item-rank-stat {
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.items-page .item-rank-no {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.items-page .item-rank-champ {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.055);
+}
+
+.items-page .item-rank-stat-label {
+  color: rgba(255, 255, 255, 0.66);
+}

@@ -1,0 +1,79 @@
+/* ------------------------------ 托盘右键自绘菜单窗口（?tray-menu=1） ------------------------------ */
+/* 独立透明小窗口（约 140×88 逻辑像素）：玻璃质感浮层 —— 顶部高光渐变 + 较不透明深色底（约 .90–.92）
+   保可读性；box-shadow 仅用 inset 高光/内描边（外投影在窗口边界会被裁掉），圆角保持 --app-radius: 8px。 */
+html.is-tray-menu,
+html.is-tray-menu body,
+html.is-tray-menu #root {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+.tray-menu {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-radius: var(--app-radius);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.02) 45%, transparent 60%),
+    linear-gradient(180deg, rgba(44, 44, 49, 0.90), rgba(27, 27, 31, 0.92));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.11);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  animation: tray-menu-in 120ms var(--ease);
+}
+
+@keyframes tray-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.tray-menu-item {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.tray-menu-item:hover,
+.tray-menu-item:focus-visible {
+  background: var(--control-fill-hover);
+}
+
+.tray-menu-item:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+
+.tray-menu-item:active {
+  background: var(--control-fill-pressed);
+}
+
+.tray-menu-item-danger:hover,
+.tray-menu-item-danger:focus-visible {
+  background: var(--critical-soft);
+  color: var(--red);
+}

@@ -1,0 +1,148 @@
+/* ==========================================================================
+   TFT 助手 · 主样式（Windows 11 Dark Acrylic / Fluent 视觉，零构建、无外链资源）
+   主题：Win11 dark 中性深灰（#202020 / #272727 / #2d2d2d / #323232）+ Windows Accent 蓝（#60cdff），
+        无蓝紫光晕、无饱和装饰渐变。
+   层次：真·系统亚克力透明窗（中性深灰半透明 tint；应用根层仅 --app-tint 0.05 白色玻璃薄层）→ 透明壳层（标题栏及其内导航/状态控件）
+        → 透明筛选工具栏（无底色/模糊，仅底边细分隔线）→ 毛玻璃面板/卡片 → 内嵌控件 → 浮层。
+   宽度自适应 420–520+；页面专属样式在 pages/ 目录。
+   ========================================================================== */
+
+/* ------------------------------ 1. 设计 Token ------------------------------ */
+:root {
+  color-scheme: dark;
+
+  /* 基底与亚克力材质（Windows 11 Dark：#202020 窗口 / #272727 / #2d2d2d / #323232 图层） */
+  --bg-0: #202020;
+  --bg-1: #272727;
+  --bg-2: #2d2d2d;
+  --bg-3: #323232;
+  /* 应用根层（.app）tint：中性玻璃薄层，让系统亚克力的壁纸色自然透出、不再被深灰层压暗发灰。
+     取白色 0.05（建议 0.04–0.06 区间中值）：与 Win11 dark 控件层的白系填充（0.037/0.06）同一材质语言，
+     只做轻微提亮与统一；暗色对比度由系统亚克力自身的暗色 tint、文字对比度与内容层保证。 */
+  --app-tint: rgba(255, 255, 255, 0.05);
+  --surface: rgba(39, 39, 39, 0.60);
+  --surface-2: rgba(45, 45, 45, 0.58);
+  --surface-3: rgba(50, 50, 50, 0.56);
+  --surface-solid: #272727;
+  --glass-strong: rgba(32, 32, 32, 0.80);
+  --glass-soft: rgba(39, 39, 39, 0.46);
+  --glass-tint: rgba(255, 255, 255, 0.037);
+  /* 贴顶指示条（独立 peek 窗口）：与主窗口同一底色系（--glass-strong / --bg-0 的 #202020 中性深灰）。
+     不透明度与程序亚克力 tint 对齐（≈21.6%，取 22%），让指示条与主窗口观感一致；
+     hover 为同系提亮一档（中性灰，不带蓝调），仍略高于常态。 */
+  --peek-bg: rgba(32, 32, 32, 0.22);
+  --peek-bg-hover: rgba(44, 44, 44, 0.30);
+  /* Win11 控件填充（subtle / default / hover / pressed） */
+  --control-fill: rgba(255, 255, 255, 0.06);
+  --control-fill-hover: rgba(255, 255, 255, 0.083);
+  --control-fill-pressed: rgba(255, 255, 255, 0.04);
+  --control-fill-subtle: rgba(255, 255, 255, 0.037);
+  --highlight: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  /* 模糊强度：窗口本身已是系统亚克力，容器级只保留轻微磨砂（10px），避免多层叠加后过糊。 */
+  --blur: blur(10px) saturate(140%);
+  --blur-strong: blur(10px) saturate(150%);
+  --blur-bar: blur(10px) saturate(160%);
+  /* 页面级筛选条（toolbar）底色：与标题栏一致完全透明，只由 .app 的 --app-tint 提供一层玻璃薄层 */
+  --header-bg: transparent;
+
+  /* 描边与分隔线（Win11 dark） */
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.17);
+  --divider: rgba(255, 255, 255, 0.07);
+  --glass-line: rgba(255, 255, 255, 0.07);
+
+  /* 文本（Win11 dark：100% / 84% / 62% / 36%；0.07 低 tint 下适度提高次要文字对比度以适配明亮壁纸） */
+  --text: #ffffff;
+  --text-2: rgba(255, 255, 255, 0.84);
+  --text-3: rgba(255, 255, 255, 0.62);
+  --text-disabled: rgba(255, 255, 255, 0.36);
+
+  /* Windows 11 Accent 蓝与语义色（dark） */
+  --accent: #60cdff;
+  --accent-2: #99ebff;
+  --accent-strong: #4cc2ff;
+  --accent-hover: #4cc2ff;
+  --accent-pressed: #47b1e8;
+  --accent-ink: #062330;
+  --accent-ink-strong: #000000;
+  --accent-soft: rgba(96, 205, 255, 0.14);
+  --gold: #fce100;
+  --amber: #fce100;
+  --green: #6ccb5f;
+  --red: #ff99a4;
+  --cyan: #99ebff;
+  --success: #6ccb5f;
+  --caution: #fce100;
+  --critical: #ff99a4;
+  /* 语义色柔光（状态圆点光晕等半透明叠色，避免在样式里硬编码颜色） */
+  --success-soft: rgba(108, 203, 95, 0.18);
+  --critical-soft: rgba(255, 153, 164, 0.18);
+
+  /* Tier 语义色（Win11 dark 调性） */
+  --tier-s: #fce100;
+  --tier-a: #b18cff;
+  --tier-b: #5ab0ff;
+  --tier-c: #6ccb5f;
+  --tier-d: #9d9d9d;
+
+  /* 棋子费用色（U8）：1 白/银、2 绿、3 蓝、4 紫、5 金、7 棱彩（多色渐变） */
+  --cost-1: #d8dce3;
+  --cost-2: #6ccb5f;
+  --cost-3: #4aa3ff;
+  --cost-4: #b18cff;
+  --cost-5: #f5c451;
+  --cost-prism-1: #ff6b6b;
+  --cost-prism-2: #ffb84d;
+  --cost-prism-3: #ffe566;
+  --cost-prism-4: #5ee6a8;
+  --cost-prism-5: #60cdff;
+  --cost-prism-6: #b18cff;
+  --cost-7: conic-gradient(
+    from 210deg,
+    var(--cost-prism-1),
+    var(--cost-prism-2),
+    var(--cost-prism-3),
+    var(--cost-prism-4),
+    var(--cost-prism-5),
+    var(--cost-prism-6),
+    var(--cost-prism-1)
+  );
+
+  /* 圆角 */
+  /* 应用窗口圆角：与 DWM 系统圆角（DWMWCP_ROUND，Win11 为 8px）保持一致；.app 的
+     border-radius + overflow: hidden 同时裁剪 Web 内容层。 */
+  --app-radius: 8px;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 14px;
+  --radius-pill: 999px;
+
+  /* 标题栏高度（常态/折叠统一；与 app.js 的 COLLAPSE_TITLE_HEIGHT 一致）。 */
+  --titlebar-h: 44px;
+  /* 贴顶指示条窗口（独立 15px 小窗口）高度：一行品牌/拖动区/展开命中区（配合紧凑字号与 10px 箭头） */
+  --peek-h: 15px;
+  /* 标题栏内所有可交互控件（导航 tab、状态刷新、窗口按钮）统一高度 */
+  --titlebar-control-h: 28px;
+
+  /* 间距节奏（4 / 8 体系） */
+  --gap-1: 4px;
+  --gap-2: 6px;
+  --gap-3: 8px;
+  --gap-4: 12px;
+
+  /* 阴影与焦点 */
+  --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 22px -14px rgba(0, 0, 0, 0.58);
+  --shadow-pop: 0 18px 48px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(255, 255, 255, 0.07);
+  --focus-ring: 0 0 0 2px rgba(96, 205, 255, 0.82);
+
+  /* 字体与动效 */
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, "Microsoft YaHei UI", monospace;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur: 160ms;
+  /* 页面切换进场动画时长（150–250ms 区间，ease-out 曲线） */
+  --dur-page: 200ms;
+}

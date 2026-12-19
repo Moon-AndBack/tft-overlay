@@ -1,0 +1,135 @@
+/* ==========================================================================
+   TFT 助手 · 页面专属样式（英雄 / 强化符文 / 装备 / 合成推荐）
+   加载顺序在 style.css 之后，复用设计 Token 与通用组件类。
+   页面前缀：champ(s) / aug / item(s) / rec。
+   ========================================================================== */
+
+/* ==========================================================================
+   0. 页面公共布局与可点击元素焦点
+   ========================================================================== */
+.champions-page,
+.items-page,
+.aug-page,
+.rec-page {
+  min-width: 0;
+}
+
+.champs-content,
+.items-content,
+.aug-content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 0;
+  min-width: 0;
+}
+
+.champ-detail-body,
+.item-detail {
+  margin-top: 8px;
+  min-width: 0;
+}
+
+.champ-detail,
+.item-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.champ-card:focus-visible,
+.cost-chip:focus-visible,
+.fit-comp-card:focus-visible,
+.item-row:focus-visible,
+.item-result-row:focus-visible,
+.item-recipe-part:focus-visible,
+.item-related-row:focus-visible,
+.comp-pick-btn:focus-visible,
+.comp-pick-name:focus-visible,
+.rec-comp-tile:focus-visible,
+.rec-hero-pick:focus-visible,
+.rec-chip-minus:focus-visible,
+.rec-chip-remove:focus-visible,
+.rec-chosen-remove:focus-visible,
+.rec-match-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* ==========================================================================
+   页面内容元素玻璃态（2026-12-19）：低不透明中性底 + 背景模糊 + 高光描边 + inset 高光
+   配方变量仅服务于页面内容元素，不涉及窗口壳层（--app-tint / 标题栏 / 导航保持不变）。
+   ========================================================================== */
+:root {
+  /* 2026-12-19 二次校准：底色改为「白玻璃为主 + 极低 alpha 中性压暗」，壁纸可透出、不再发灰。
+     dark 层仅用于最低限度的对比兜底（0.05–0.10），不再是深灰实底。 */
+  --content-glass-fill: rgba(255, 255, 255, 0.05);
+  --content-glass-fill-strong: rgba(255, 255, 255, 0.065);
+  --content-glass-fill-soft: rgba(255, 255, 255, 0.035);
+  --content-glass-dark: rgba(18, 18, 20, 0.07);
+  --content-glass-dark-strong: rgba(20, 20, 24, 0.1);
+  --content-glass-edge: rgba(255, 255, 255, 0.12);
+  --content-glass-edge-strong: rgba(255, 255, 255, 0.17);
+  --content-glass-blur: blur(14px) saturate(132%);
+  --content-glass-blur-sm: blur(10px) saturate(126%);
+  --content-glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.022) 48%, rgba(255, 255, 255, 0.01));
+  --content-glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 12px 30px -20px rgba(0, 0, 0, 0.55);
+}
+
+/* 页面主卡片：玻璃底（含 -webkit 前缀兼容 WebView2 之外的引擎） */
+.champions-page .card,
+.aug-page .card,
+.items-page .card,
+.rec-page .card,
+.favorites-page .card {
+  border-color: var(--content-glass-edge);
+  background: var(--content-glass-sheen), var(--content-glass-fill), var(--content-glass-dark);
+  box-shadow: var(--content-glass-shadow);
+  backdrop-filter: var(--content-glass-blur);
+  -webkit-backdrop-filter: var(--content-glass-blur);
+}
+
+/* 页面软卡片：比主卡片再轻一档，保持层次；内容区重复元素不叠加模糊 */
+.champions-page .card-soft,
+.aug-page .card-soft,
+.items-page .card-soft,
+.rec-page .card-soft,
+.favorites-page .card-soft {
+  border-color: rgba(255, 255, 255, 0.11);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.018)),
+    rgba(255, 255, 255, 0.035),
+    rgba(18, 18, 20, 0.05);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 22px -16px rgba(0, 0, 0, 0.5);
+  /* 无模糊玻璃：布局基础样式（layout.css）仍带模糊，这里显式关闭，仅保留填充 + 描边 + inset 高光 */
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* 详情头卡：内容区卡片（随页面滚动、非固定容器）不叠加模糊，与列表卡统一为无模糊玻璃。
+   需在 .card 规则之后声明，覆盖各页面作用域的 .card 模糊。 */
+.detail-hero.card {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* 无 backdrop-filter 环境：回到较高不透明度兜底，保证可读性 */
+@supports not (backdrop-filter: blur(1px)) {
+  .champions-page .card,
+  .aug-page .card,
+  .items-page .card,
+  .rec-page .card,
+  .favorites-page .card {
+    background: rgba(36, 36, 38, 0.94);
+  }
+}
+
+/* 低不透明背景下提亮次要文字（不靠加深底色换可读性） */
+.champions-page .muted,
+.aug-page .muted,
+.items-page .muted,
+.rec-page .muted,
+.favorites-page .muted {
+  color: rgba(255, 255, 255, 0.72);
+}

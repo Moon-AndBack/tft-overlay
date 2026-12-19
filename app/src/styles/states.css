@@ -1,0 +1,224 @@
+/* ------------------------------ 8. 状态 / 骨架 / 占位 ------------------------------ */
+.state-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 30px 16px;
+  text-align: center;
+  border: 1px dashed rgba(255, 255, 255, 0.13);
+  border-radius: var(--radius-xl);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.01)),
+    rgba(35, 35, 35, 0.34);
+  backdrop-filter: blur(14px);
+}
+
+.state-icon {
+  width: 46px;
+  height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 2px;
+  border: 1px solid rgba(96, 205, 255, 0.22);
+  border-radius: 13px;
+  background: linear-gradient(180deg, rgba(96, 205, 255, 0.16), rgba(96, 205, 255, 0.05));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  color: var(--accent);
+  font-size: 21px;
+  line-height: 1;
+}
+
+.state-title {
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.state-desc {
+  max-width: 290px;
+  color: var(--text-3);
+  font-size: 10.5px;
+  line-height: 1.6;
+  word-break: break-word;
+}
+
+.state-box .btn {
+  margin-top: 4px;
+}
+
+.state-empty {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.state-error {
+  border-color: rgba(255, 153, 164, 0.3);
+  background:
+    linear-gradient(180deg, rgba(255, 153, 164, 0.07), rgba(255, 153, 164, 0.015)),
+    rgba(38, 24, 27, 0.42);
+}
+
+.state-error .state-icon {
+  border-color: rgba(255, 153, 164, 0.3);
+  background: linear-gradient(180deg, rgba(255, 153, 164, 0.18), rgba(255, 153, 164, 0.06));
+  color: #ffbcc4;
+}
+
+.state-error .state-title {
+  color: #ffbcc4;
+}
+
+.state-inline {
+  padding: 18px 12px;
+  gap: 5px;
+  border-style: dashed;
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.022);
+  backdrop-filter: none;
+}
+
+.state-inline .state-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  font-size: 17px;
+}
+
+.state-inline .state-title {
+  font-size: 12px;
+}
+
+.state-inline .state-desc {
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+.loading-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px 0 8px;
+  color: var(--text-3);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.spinner {
+  flex: 0 0 auto;
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  border: 2px solid rgba(255, 255, 255, 0.12);
+  border-top-color: var(--accent);
+  border-right-color: rgba(96, 205, 255, 0.45);
+  border-radius: 50%;
+  box-shadow: 0 0 10px rgba(96, 205, 255, 0.12);
+  animation: tft-spin 0.75s linear infinite;
+}
+
+.skeleton-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 13px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.028);
+}
+
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.055);
+}
+
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
+  animation: tft-shimmer 1.4s infinite;
+}
+
+.skeleton-line {
+  height: 10px;
+}
+
+.skeleton-block {
+  height: 38px;
+  border-radius: 8px;
+}
+
+.w-40 {
+  width: 40%;
+}
+
+.w-60 {
+  width: 60%;
+}
+
+.w-80 {
+  width: 80%;
+}
+
+.placeholder-page {
+  min-height: 300px;
+  padding: 48px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.placeholder-icon {
+  width: 58px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(96, 205, 255, 0.26);
+  border-radius: 16px;
+  background: var(--accent-soft);
+  box-shadow: var(--highlight);
+  color: var(--accent);
+  font-size: 26px;
+}
+
+.placeholder-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border: 1px solid rgba(252, 225, 0, 0.3);
+  border-radius: var(--radius-pill);
+  background: rgba(252, 225, 0, 0.12);
+  color: #ffe98a;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.placeholder-title {
+  margin: 4px 0 0;
+  font-family: var(--font-display);
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.placeholder-desc {
+  margin: 0;
+  max-width: 280px;
+  color: var(--text-3);
+  font-size: 11px;
+  line-height: 1.6;
+}
