@@ -14,7 +14,7 @@ fn comp_detail_fixture_normalizes_comp_and_positioning() {
     let raw = extract_comp_detail(&doc).expect("提取阵容详情");
     assert!(
         raw.payload.is_some(),
-        "详情响应中应带列表 payload 用于合并 integratedTier"
+        "详情响应中应带列表 payload 用于补充 op.gg 档位与排名"
     );
     let deck_id = "c346665542db057e4dda38b7cf2f5843";
     let result = normalize_comp_detail(raw, deck_id, "global", "PLATINUM+", "72").unwrap();
@@ -22,9 +22,9 @@ fn comp_detail_fixture_normalizes_comp_and_positioning() {
     let comp = &result["comp"];
     assert_eq!(comp["id"], json!(deck_id));
     assert_eq!(comp["name"], json!("编舞师 莫德凯撒/梅尔"));
-    // 详情 comp 源数据没有 integratedTier，从同响应列表 payload 的同一 comp 合并
-    assert_eq!(comp["tier"], json!("S"));
-    assert_eq!(comp["rank"], json!(2));
+    // 详情自身 stats.tier=OP（无 integratedTier）：tier 取自身 op.gg 数据，rank 为 0
+    assert_eq!(comp["tier"], json!("OP"));
+    assert_eq!(comp["rank"], json!(0));
     assert_eq!(comp["stats"]["count"], json!(7548));
     assert_eq!(comp["cost"], json!(89));
     assert_eq!(comp["level"], json!(9));
@@ -197,20 +197,21 @@ fn comp_detail_merges_requirement_badges_from_list_entry() {
         "traits": []
     });
 
-    // 详情 comp 无 requirementBadges → 按 id 匹配列表条目，合并并归一化
+    // 详情 comp 无 requirementBadges → 按 id 匹配列表条目，合并并归一化；
+    // 列表条目无 op.gg 档位（仅 avgPlacement）时按平均名次回退计算 tier，rank 为 0。
     let raw = make_raw(
         detail_comp.clone(),
         json!([
-            {"id": "other", "integratedTier": {"tier": "D", "rank": 40},
+            {"id": "other", "stats": {"avgPlacement": 4.8},
              "requirementBadges": [{"type": "augment", "name": "别的"}]},
-            {"id": "detail-comp", "integratedTier": {"tier": "B", "rank": 22},
+            {"id": "detail-comp", "stats": {"avgPlacement": 4.40},
              "requirementBadges": badges}
         ]),
     );
     let result = normalize_comp_detail(raw, "detail-comp", "global", "PLATINUM+", "72").unwrap();
     let comp = &result["comp"];
-    assert_eq!(comp["tier"], json!("B"));
-    assert_eq!(comp["rank"], json!(22));
+    assert_eq!(comp["tier"], json!("B")); // 4.40 => B
+    assert_eq!(comp["rank"], json!(0));
     assert_eq!(
         comp["requirementBadges"],
         json!([
@@ -230,24 +231,24 @@ fn comp_detail_merges_requirement_badges_from_list_entry() {
     no_id_comp.as_object_mut().unwrap().remove("id");
     let raw = make_raw(
         no_id_comp,
-        json!([{"id": "deck-key-9", "integratedTier": {"tier": "A", "rank": 9}, "requirementBadges": badges}]),
+        json!([{"id": "deck-key-9", "stats": {"avgPlacement": 4.10}, "requirementBadges": badges}]),
     );
     let result = normalize_comp_detail(raw, "deck-key-9", "global", "PLATINUM+", "72").unwrap();
-    assert_eq!(result["comp"]["tier"], json!("A"));
-    assert_eq!(result["comp"]["rank"], json!(9));
+    assert_eq!(result["comp"]["tier"], json!("S")); // 4.10 => S
+    assert_eq!(result["comp"]["rank"], json!(0));
     assert_eq!(
         result["comp"]["requirementBadges"][0]["name"],
         json!("爆梗重拳")
     );
 
-    // 匹配不到 → []；详情 comp 自身带数组时优先自身（空数组不回退列表）
+    // 匹配不到 → []；无 avgPlacement => tier 为 "?"，rank 为 0
     let raw = make_raw(
         detail_comp.clone(),
-        json!([{"id": "other", "integratedTier": {"tier": "D", "rank": 40},
+        json!([{"id": "other", "stats": {"avgPlacement": 4.8},
                     "requirementBadges": [{"type": "augment", "name": "别的"}]}]),
     );
     let result = normalize_comp_detail(raw, "detail-comp", "global", "PLATINUM+", "72").unwrap();
-    assert_eq!(result["comp"]["tier"], json!(""));
+    assert_eq!(result["comp"]["tier"], json!("?"));
     assert_eq!(result["comp"]["rank"], json!(0));
     assert_eq!(result["comp"]["requirementBadges"], json!([]));
 
@@ -257,7 +258,7 @@ fn comp_detail_merges_requirement_badges_from_list_entry() {
     ]);
     let raw = make_raw(
         own_comp,
-        json!([{"id": "detail-comp", "integratedTier": {"tier": "B", "rank": 22},
+        json!([{"id": "detail-comp", "stats": {"avgPlacement": 4.60},
                     "requirementBadges": badges}]),
     );
     let result = normalize_comp_detail(raw, "detail-comp", "global", "PLATINUM+", "72").unwrap();
@@ -272,11 +273,12 @@ fn comp_detail_merges_requirement_badges_from_list_entry() {
     lab_comp["labDeckId"] = json!("lab-9");
     let raw = make_raw(
         lab_comp,
-        json!([{"id": "list-xyz", "labDeckId": "lab-9", "integratedTier": {"tier": "C", "rank": 30},
+        json!([{"id": "list-xyz", "labDeckId": "lab-9", "stats": {"avgPlacement": 4.55},
                     "requirementBadges": [{"type": "emblem", "name": "实验室纹章"}]}]),
     );
     let result = normalize_comp_detail(raw, "detail-comp", "global", "PLATINUM+", "72").unwrap();
-    assert_eq!(result["comp"]["tier"], json!("C"));
+    assert_eq!(result["comp"]["tier"], json!("C")); // 4.55 => C
+    assert_eq!(result["comp"]["rank"], json!(0));
     assert_eq!(
         result["comp"]["requirementBadges"][0]["name"],
         json!("实验室纹章")

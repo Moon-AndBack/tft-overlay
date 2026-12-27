@@ -54,7 +54,7 @@ afterEach(() => {
 });
 
 describe('CompsPage 列表：工具栏与结构', () => {
-  it('三下拉无可见 label、aria-label/默认值/选项正确；固定头部 + 唯一 page-scroll；首载 loading 骨架', async () => {
+  it('四下拉无可见 label、aria-label/默认值/选项正确；固定头部 + 唯一 page-scroll；首载 loading 骨架', async () => {
     const pending = deferred<CompsResponse>();
     compsMock.mockReturnValueOnce(pending.promise);
     const { container } = renderComps();
@@ -82,10 +82,10 @@ describe('CompsPage 列表：工具栏与结构', () => {
     const toolbar = container.querySelector('.comps-toolbar');
     expect(toolbar).not.toBeNull();
     expect(toolbar?.parentElement).toBe(page);
-    expect(toolbar?.querySelectorAll('label')).toHaveLength(0);
+    expect(toolbar?.querySelectorAll('.filter-field label')).toHaveLength(0);
     expect(screen.queryByText('段位')).toBeNull();
     expect(toolbar?.querySelector('.filter-bar')).not.toBeNull();
-    expect(toolbar?.querySelectorAll('.filter-bar .filter-field .select')).toHaveLength(3);
+    expect(toolbar?.querySelectorAll('.filter-bar .filter-field .select')).toHaveLength(4);
 
     const search = screen.getByRole('searchbox', { name: '搜索阵容' });
     expect(search).toHaveAttribute('id', 'comps-search');
@@ -129,6 +129,13 @@ describe('CompsPage 列表：工具栏与结构', () => {
       ['euw', '欧服'],
       ['jp', '日服'],
       ['tw', '台服'],
+    ]);
+
+    const patch = selectTrigger('补丁版本');
+    expect(patch).toHaveAttribute('title', '补丁版本');
+    expect(selectValue('补丁版本')).toBe('');
+    expect(selectOptions('补丁版本').map((o) => [o.value, o.label])).toEqual([
+      ['', '最新补丁'],
     ]);
 
     const liveStatus = readStatus(screen.getByTestId('shell-probe'));
@@ -231,8 +238,7 @@ describe('CompsPage 列表：分组、概览与搜索', () => {
     const card = screen.getByRole('button', { name: '法师阿狸阵，点击查看详情' });
     expect(card).toHaveClass('comp-card', 'tier-edge-S');
     expect(within(card).getByRole('heading', { level: 3, name: '法师阿狸阵' })).toHaveClass('comp-name');
-    expect(within(card).getByText('#3')).toHaveClass('tag', 'tag-rank');
-    expect(within(card).getByText('#3')).toHaveAttribute('title', 'op.gg 综合排名');
+    expect(card.querySelector('.tag-rank')).toBeNull();
     expect(card.querySelector('.stat-grid-card')).not.toBeNull();
     expect(card.querySelector('.unit-strip-count')).toHaveTextContent('1 个英雄');
     expect(card.querySelector('.comp-card-traits')).toHaveTextContent('法师');
@@ -363,7 +369,7 @@ describe('CompsPage 列表：loading / error / empty 三态', () => {
 
     const emptyBox = container.querySelector('.state-box.state-empty') as HTMLElement;
     expect(emptyBox).toHaveTextContent('暂无阵容数据');
-    expect(emptyBox).toHaveTextContent('当前筛选条件下 op.gg 未返回阵容，试试切换段位、时间窗或区域。');
+    expect(emptyBox).toHaveTextContent('当前筛选条件下 op.gg 未返回阵容，试试切换段位、时间窗、区域或补丁版本。');
     fireEvent.click(within(emptyBox).getByRole('button', { name: '重新加载' }));
     await flush();
     expect(compsMock).toHaveBeenCalledTimes(2);

@@ -6,12 +6,14 @@ import { useCallback, useLayoutEffect, useRef } from 'react';
 import type { Comp } from '../../types';
 import type { PageParams } from '../../shell/nav';
 import { CompareBar } from '../../components/data';
+import { useShell } from '../../state/shell/ShellProvider';
 import { CompsListView } from './CompsListView';
 import { CompDetailView } from './CompDetailView';
 import { useCompsData } from './useCompsData';
 
 export function CompsPage(_props: { params: PageParams }) {
   const data = useCompsData();
+  const { navigate } = useShell();
   const scrollRef = useRef<HTMLDivElement>(null);
   const listScrollRef = useRef(0);
   const isDetail = data.view === 'detail';
@@ -51,6 +53,21 @@ export function CompsPage(_props: { params: PageParams }) {
   }, [isDetail]);
 
   const detailComp = data.detail.comp;
+  const canSimulate = !!detailComp && !data.detail.loading && !!data.detail.response;
+  const handleSimulate = useCallback(() => {
+    if (!detailComp || !data.detail.response) return;
+    navigate('favorites', {
+      favorites: {
+        section: 'myPlans',
+        view: 'planEdit',
+        compImport: {
+          comp: detailComp,
+          positioning: data.detail.response.positioning ?? null,
+          name: detailComp.name,
+        },
+      },
+    });
+  }, [detailComp, data.detail.response, navigate]);
 
   return (
     <div className={isDetail ? 'page comps-page detail-page' : 'page comps-page'}>
@@ -69,16 +86,21 @@ export function CompsPage(_props: { params: PageParams }) {
           onToggleFavorite={data.toggleFavorite}
           onToggleCompare={data.compare.toggle}
           onRetryDetail={data.retryDetail}
+          onSimulate={canSimulate ? handleSimulate : undefined}
         />
       ) : (
         <CompsListView
           scrollRef={scrollRef}
           filters={data.filters}
           onFilterChange={data.changeFilter}
+          onPatchChange={data.changePatch}
           searchInput={data.searchInput}
           searchQuery={data.searchQuery}
           onSearchInput={data.changeSearch}
+          onApplySearch={data.applySearch}
           onClearSearch={data.clearSearch}
+          includeEmblem={data.includeEmblem}
+          onIncludeEmblemChange={data.setIncludeEmblem}
           loading={data.list.loading}
           error={data.list.error}
           comps={data.list.comps}

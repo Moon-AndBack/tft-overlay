@@ -122,7 +122,7 @@ describe('sortChampionsByPlacement', () => {
   });
 });
 
-describe('费用筛选（五费+ / 7 费边界）', () => {
+describe('费用筛选（5费+ / 7 费边界）', () => {
   it('normalizeCostToken 归一化 token', () => {
     expect(COST_FIVE_PLUS).toBe('5+');
     expect(normalizeCostToken('5+')).toBe('5+');
@@ -190,7 +190,7 @@ describe('费用筛选（五费+ / 7 费边界）', () => {
     expect(costTokenSelected([1], '5+')).toBe(false);
     expect(costTokenSelected([1], 'bad')).toBe(false);
     expect(costTokenSelected(null, 1)).toBe(false);
-    expect(costFilterText([1, '5+', 'bad', 3])).toBe('1 费 / 五费+ / 3 费');
+    expect(costFilterText([1, '5+', 'bad', 3])).toBe('1 费 / 5费+ / 3 费');
     expect(costFilterText([])).toBe('');
     expect(costFilterText(null)).toBe('');
   });

@@ -15,7 +15,7 @@ use super::extract::{
 };
 use super::fetch::{champion_detail_url, fetch_rsc, is_flight_not_found, item_detail_url};
 use super::flight::FlightDoc;
-use super::helpers::normalize_param;
+use super::helpers::{normalize_optional_param, normalize_param};
 use super::items::{normalize_item_detail, normalize_item_stats_data, normalize_items_guide_data};
 use super::{
     BASE_URL, DEFAULT_REGION, DEFAULT_TIER, DEFAULT_WINDOW, ITEMS_GUIDE_URL, MODULE_AUGMENTS,
@@ -29,8 +29,23 @@ use super::{
 // 缓存键格式只在下面的函数中定义一次：抓取命令（load_*）与只读缓存命令共用，
 // 避免两侧键格式漂移导致读不到刚写入的缓存。
 
-pub(crate) fn comps_cache_key(region: &str, tier: &str, window: &str) -> String {
-    format!("{MODULE_COMPS}:{region}:{tier}:{window}")
+/// 补丁筛选后缀：`version` / `runId` 缺省（或空串）用 `-` 占位，
+/// 保证“最新补丁”与历史补丁使用不同缓存键且格式固定。
+fn patch_key_suffix(version: Option<&str>, run_id: Option<&str>) -> String {
+    let version = version.filter(|s| !s.is_empty()).unwrap_or("-");
+    let run_id = run_id.filter(|s| !s.is_empty()).unwrap_or("-");
+    format!("{version}:{run_id}")
+}
+
+pub(crate) fn comps_cache_key(
+    region: &str,
+    tier: &str,
+    window: &str,
+    version: Option<&str>,
+    run_id: Option<&str>,
+) -> String {
+    let suffix = patch_key_suffix(version, run_id);
+    format!("{MODULE_COMPS}:{region}:{tier}:{window}:{suffix}")
 }
 
 pub(crate) fn comp_detail_cache_key(
@@ -38,8 +53,11 @@ pub(crate) fn comp_detail_cache_key(
     region: &str,
     tier: &str,
     window: &str,
+    version: Option<&str>,
+    run_id: Option<&str>,
 ) -> String {
-    format!("{MODULE_COMP_DETAIL}:{region}:{tier}:{window}:{deck_id}")
+    let suffix = patch_key_suffix(version, run_id);
+    format!("{MODULE_COMP_DETAIL}:{region}:{tier}:{window}:{deck_id}:{suffix}")
 }
 
 pub(crate) fn champions_cache_key(region: &str) -> String {
@@ -64,6 +82,53 @@ pub(crate) fn item_stats_cache_key(region: &str, tier: &str) -> String {
 
 pub(crate) fn item_detail_cache_key(item_key: &str, region: &str, tier: &str) -> String {
     format!("{MODULE_ITEM_DETAIL}:{item_key}:{region}:{tier}")
+}
+
+/// 补丁筛选的 URL 查询参数：仅追加非空的 `version` / `runId`（缺省时行为不变）。
+pub(crate) fn patch_query<'a>(
+    version: Option<&'a str>,
+    run_id: Option<&'a str>,
+) -> Vec<(&'a str, &'a str)> {
+    let mut query = Vec::new();
+    if let Some(version) = version.filter(|s| !s.is_empty()) {
+        query.push(("version", version));
+    }
+    if let Some(run_id) = run_id.filter(|s| !s.is_empty()) {
+        query.push(("runId", run_id));
+    }
+    query
+}
+
+/// 阵容列表 URL 查询参数（region/tier/window + 可选补丁筛选）。
+pub(crate) fn comps_query<'a>(
+    region: &'a str,
+    tier: &'a str,
+    window: &'a str,
+    version: Option<&'a str>,
+    run_id: Option<&'a str>,
+) -> Vec<(&'a str, &'a str)> {
+    let mut query = vec![("region", region), ("tier", tier), ("window", window)];
+    query.extend(patch_query(version, run_id));
+    query
+}
+
+/// 阵容详情 URL 查询参数（列表参数 + deckId + 可选补丁筛选）。
+pub(crate) fn comp_detail_query<'a>(
+    deck_id: &'a str,
+    region: &'a str,
+    tier: &'a str,
+    window: &'a str,
+    version: Option<&'a str>,
+    run_id: Option<&'a str>,
+) -> Vec<(&'a str, &'a str)> {
+    let mut query = vec![
+        ("region", region),
+        ("tier", tier),
+        ("window", window),
+        ("deckId", deck_id),
+    ];
+    query.extend(patch_query(version, run_id));
+    query
 }
 
 /// `opgg_read_cache` 的 kind：与 8 个数据命令一一对应。
@@ -122,11 +187,15 @@ impl CacheKind {
         region: &str,
         tier: &str,
         window: &str,
+        version: Option<&str>,
+        run_id: Option<&str>,
     ) -> Option<String> {
         let id = id.map(str::trim).filter(|s| !s.is_empty());
         match self {
-            Self::Comps => Some(comps_cache_key(region, tier, window)),
-            Self::CompDetail => Some(comp_detail_cache_key(id?, region, tier, window)),
+            Self::Comps => Some(comps_cache_key(region, tier, window, version, run_id)),
+            Self::CompDetail => Some(comp_detail_cache_key(
+                id?, region, tier, window, version, run_id,
+            )),
             Self::Champions => Some(champions_cache_key(region)),
             Self::ChampionDetail => Some(champion_detail_cache_key(id?, region, tier)),
             Self::Augments => Some(augments_cache_key()),
@@ -146,8 +215,10 @@ pub(crate) fn read_cached_payload(
     region: &str,
     tier: &str,
     window: &str,
+    version: Option<&str>,
+    run_id: Option<&str>,
 ) -> Option<Value> {
-    let key = kind.key(id, region, tier, window)?;
+    let key = kind.key(id, region, tier, window, version, run_id)?;
     let entry = read_cache(db_path, kind.module(), &key)?;
     Some(attach_cache(entry.payload, true, Some(&entry.cached_at)))
 }
@@ -161,13 +232,24 @@ pub(crate) fn read_cache_at(
     region: Option<&str>,
     tier: Option<&str>,
     window: Option<&str>,
+    version: Option<&str>,
+    run_id: Option<&str>,
 ) -> Result<Option<Value>, String> {
     let kind = CacheKind::parse(kind).ok_or_else(|| format!("未知的缓存类型 kind={kind}"))?;
     let region = normalize_param(region.map(str::to_string), DEFAULT_REGION);
     let tier = normalize_param(tier.map(str::to_string), DEFAULT_TIER);
     let window = normalize_param(window.map(str::to_string), DEFAULT_WINDOW);
+    let version = normalize_optional_param(version.map(str::to_string));
+    let run_id = normalize_optional_param(run_id.map(str::to_string));
     Ok(read_cached_payload(
-        db_path, kind, id, &region, &tier, &window,
+        db_path,
+        kind,
+        id,
+        &region,
+        &tier,
+        &window,
+        version.as_deref(),
+        run_id.as_deref(),
     ))
 }
 
@@ -180,17 +262,23 @@ pub(crate) async fn load_comps_at(
     region: &str,
     tier: &str,
     window: &str,
+    version: Option<&str>,
+    run_id: Option<&str>,
 ) -> Result<Value, String> {
-    let key = comps_cache_key(region, tier, window);
+    let key = comps_cache_key(region, tier, window, version, run_id);
     let url = format!("{BASE_URL}/comps");
-    let query = [("region", region), ("tier", tier), ("window", window)];
-    fetch_with_cache(db_path, MODULE_COMPS, &key, "抓取阵容列表", async {
+    let query = comps_query(region, tier, window, version, run_id);
+    let result = fetch_with_cache(db_path, MODULE_COMPS, &key, "抓取阵容列表", async {
         let body = fetch_rsc(&url, &query).await?;
         let doc = FlightDoc::parse(&body);
         let payload = extract_comps_payload(&doc)?;
         normalize_comps_payload(&payload, region, tier, window)
     })
-    .await
+    .await?;
+    if super::cache::is_fresh_cache_result(&result) {
+        super::cache::cleanup_module_cache_except(db_path, MODULE_COMPS, &key);
+    }
+    Ok(result)
 }
 
 pub(crate) async fn load_comp_detail_at(
@@ -199,16 +287,13 @@ pub(crate) async fn load_comp_detail_at(
     region: &str,
     tier: &str,
     window: &str,
+    version: Option<&str>,
+    run_id: Option<&str>,
 ) -> Result<Value, String> {
-    let key = comp_detail_cache_key(deck_id, region, tier, window);
+    let key = comp_detail_cache_key(deck_id, region, tier, window, version, run_id);
     let url = format!("{BASE_URL}/comps");
-    let query = [
-        ("region", region),
-        ("tier", tier),
-        ("window", window),
-        ("deckId", deck_id),
-    ];
-    fetch_with_cache(db_path, MODULE_COMP_DETAIL, &key, "抓取阵容详情", async {
+    let query = comp_detail_query(deck_id, region, tier, window, version, run_id);
+    let result = fetch_with_cache(db_path, MODULE_COMP_DETAIL, &key, "抓取阵容详情", async {
         let body = fetch_rsc(&url, &query).await?;
         if is_flight_not_found(&body) {
             return Err(format!("未找到该阵容（deckId={deck_id}）"));
@@ -217,7 +302,11 @@ pub(crate) async fn load_comp_detail_at(
         let raw = extract_comp_detail(&doc)?;
         normalize_comp_detail(raw, deck_id, region, tier, window)
     })
-    .await
+    .await?;
+    if super::cache::is_fresh_cache_result(&result) {
+        super::cache::cleanup_comp_detail_cache_except(db_path, MODULE_COMP_DETAIL, &key, deck_id);
+    }
+    Ok(result)
 }
 
 pub(crate) async fn load_champions_at(db_path: &Path, region: &str) -> Result<Value, String> {

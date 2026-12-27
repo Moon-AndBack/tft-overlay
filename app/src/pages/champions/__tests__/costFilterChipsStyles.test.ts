@@ -48,7 +48,7 @@ describe('费用筛选 chips 样式', () => {
     }
   });
 
-  it('五费+ 使用与 .cost-7 相同棱彩变量（6 色 conic-gradient + 紫色微光，不混金色）', () => {
+  it('5费+ 使用与 .cost-7 相同棱彩变量（6 色 conic-gradient + 紫色微光，不混金色）', () => {
     const seven = ruleBody(avatarsCss, '.cost-7');
     const plus = ruleBody(overridesCss, '.cost-chip.cost-plus');
     for (const prop of ['--cost-color', '--cost-glow', '--cost-ring']) {
@@ -61,7 +61,7 @@ describe('费用筛选 chips 样式', () => {
     expect(plus).not.toMatch(/var\(--cost-5\)|#ffd866|linear-gradient/);
   });
 
-  it('五费+ 选中态保留白描边 + accent 外环与深色可读文字', () => {
+  it('5费+ 选中态保留白描边 + accent 外环与深色可读文字', () => {
     const active = ruleBody(overridesCss, '.cost-chip.cost-plus.is-active');
     expect(decl(active, 'border-color')).toBe('#ffffff');
     expect(decl(active, 'background')).toBe('var(--cost-ring)');

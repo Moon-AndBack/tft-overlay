@@ -89,8 +89,8 @@ describe('CompsPage 详情视图', () => {
       expect(host).not.toBeNull();
       expect(host).toHaveAttribute('data-comp-id', 'comp-s');
       expect(screen.getByRole('heading', { level: 2, name: '法师阿狸阵' })).toBeInTheDocument();
-      const backBtn = screen.getByRole('button', { name: '← 返回阵容列表' });
-      expect(backBtn).toHaveClass('btn', 'btn-ghost', 'btn-sm', 'detail-back');
+      const backBtn = screen.getByRole('button', { name: '返回阵容列表' });
+      expect(backBtn).toHaveClass('btn', 'btn-sm', 'detail-back');
       expect(screen.getByText('正在加载站位信息…')).toBeInTheDocument();
       expect(screen.getByRole('heading', { level: 3, name: '羁绊' })).toBeInTheDocument();
       expect(screen.getByRole('heading', { level: 3, name: '主力棋子' })).toBeInTheDocument();
@@ -130,7 +130,7 @@ describe('CompsPage 详情视图', () => {
       expect(container.querySelector('.comps-toolbar')).toBeNull();
 
       // 返回列表：工具栏恢复、滚动同步恢复 + rAF 再恢复
-      fireEvent.click(screen.getByRole('button', { name: '← 返回阵容列表' }));
+      fireEvent.click(screen.getByRole('button', { name: '返回阵容列表' }));
       expect(container.querySelector('.comps-toolbar')).not.toBeNull();
       expect(container.querySelector('.page.comps-page.detail-page')).toBeNull();
       const restored = container.querySelector('.page-scroll') as HTMLElement;
@@ -255,7 +255,7 @@ describe('CompsPage 详情视图', () => {
     expect(compDetailMock).toHaveBeenCalledTimes(1);
     expect(container.querySelector('.positioning-section .board')).not.toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: '← 返回阵容列表' }));
+    fireEvent.click(screen.getByRole('button', { name: '返回阵容列表' }));
     fireEvent.click(screen.getByRole('button', { name: '法师阿狸阵，点击查看详情' }));
     await flush();
     expect(compDetailMock).toHaveBeenCalledTimes(1);

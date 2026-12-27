@@ -222,8 +222,8 @@ export function ItemsPage(_props: { params: PageParams }) {
   if (view === 'detail') {
     const backBar = (
       <div className="detail-topbar">
-        <Button variant="ghost" size="sm" className="detail-back" onClick={backToList}>
-          ← 返回装备列表
+        <Button size="sm" className="detail-back" title="返回装备列表" onClick={backToList}>
+          返回装备列表
         </Button>
         <span className="muted">装备图鉴</span>
       </div>

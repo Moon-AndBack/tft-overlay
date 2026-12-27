@@ -112,7 +112,7 @@ describe('收藏详情：快照优先，再补站位（命中缓存复用）', (
     expect(container.querySelector('.page.favorites-page.fav-detail-page')).not.toBeNull();
     expect(screen.queryByRole('tab')).toBeNull();
     expect(screen.getByRole('heading', { level: 2, name: '收藏快照阵容' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '← 返回收藏' })).toHaveClass('btn', 'btn-ghost', 'btn-sm', 'detail-back');
+    expect(screen.getByRole('button', { name: '返回收藏' })).toHaveClass('btn', 'btn-sm', 'detail-back');
     const favBtn = screen.getByRole('button', { name: '★ 已收藏' });
     expect(favBtn).toHaveClass('detail-btn', 'fav-btn', 'is-active');
     expect(favBtn).toHaveAttribute('aria-pressed', 'true');
@@ -163,10 +163,10 @@ describe('收藏详情：快照优先，再补站位（命中缓存复用）', (
 
     // 返回列表：恢复进入详情前保存的滚动位置，状态回到本地收藏
     scroller!.scrollTop = 50;
-    fireEvent.click(screen.getByRole('button', { name: '← 返回收藏' }));
+    fireEvent.click(screen.getByRole('button', { name: '返回收藏' }));
     expect(container.querySelector('.comp-detail')).toBeNull();
     expect(screen.getByRole('button', { name: '收藏快照阵容，点击查看详情' })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: /我的收藏/ })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /大数据收藏/ })).toBeInTheDocument();
     expect(scroller!.scrollTop).toBe(180);
     expect(probes.shell?.status).toMatchObject({ loading: false, error: null, local: true, label: '本地收藏' });
 
@@ -196,7 +196,7 @@ describe('收藏详情：快照优先，再补站位（命中缓存复用）', (
     await flush();
     expect(screen.getByRole('heading', { level: 2, name: '详情返回阵容' })).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: '← 返回收藏' }));
+    fireEvent.click(screen.getByRole('button', { name: '返回收藏' }));
     fireEvent.keyDown(screen.getByRole('button', { name: '收藏快照阵容，点击查看详情' }), { key: ' ' });
     await flush();
     expect(screen.getByRole('heading', { level: 2, name: '详情返回阵容' })).toBeInTheDocument();
@@ -341,7 +341,7 @@ describe('收藏详情：收藏 / 对比操作与 store 同步', () => {
     expect(screen.getByRole('button', { name: '★ 已收藏' })).toHaveClass('is-active');
 
     // 返回列表：卡片与重新收藏后的名称同步
-    fireEvent.click(screen.getByRole('button', { name: '← 返回收藏' }));
+    fireEvent.click(screen.getByRole('button', { name: '返回收藏' }));
     expect(screen.getByRole('button', { name: '收藏快照阵容，点击查看详情' })).toBeInTheDocument();
     expect(screen.getByText(/共/)).toHaveTextContent('共 1 个收藏');
   });

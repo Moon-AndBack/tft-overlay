@@ -85,6 +85,17 @@ export function FavoritesIcon({ size, className }: IconProps = {}): ReactElement
   );
 }
 
+export function SimulatorIcon({ size, className }: IconProps = {}): ReactElement {
+  return (
+    <svg {...BASE} {...svgProps(size, className)} viewBox="0 0 18 18" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
+      <rect x="2.8" y="2.8" width="12.4" height="12.4" rx="1.6" />
+      <path d="M9 2.8v12.4M2.8 9h12.4" />
+      <circle cx="6" cy="6" r="0.9" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="12" r="0.9" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
 export function PinIcon({ size, className }: IconProps = {}): ReactElement {
   return (
     <svg {...BASE} {...svgProps(size, className)} viewBox="0 0 16 16" stroke="currentColor" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round">

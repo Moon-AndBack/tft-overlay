@@ -66,7 +66,7 @@ describe('CompCard 结构与展示', () => {
     expect(screen.getByRole('heading', { level: 3, name: '测试阵容' })).toHaveClass('comp-name');
 
     const tags = Array.from(card.querySelectorAll('.comp-tags .tag')).map((el) => el.textContent);
-    expect(tags).toEqual(['费用 24', '等级 9', '运营', '#3']);
+    expect(tags).toEqual(['费用 24', '等级 9', '运营']);
 
     const tiles = Array.from(card.querySelectorAll('.stat-grid.stat-grid-card .stat-tile'));
     expect(tiles).toHaveLength(5);
@@ -148,7 +148,6 @@ describe('CompCard 结构与展示', () => {
       '费用 24',
       '等级 9',
       '运营',
-      '#3',
     ]);
 
     const { container: plain } = renderCard(makeCardComp());

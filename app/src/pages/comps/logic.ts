@@ -31,7 +31,7 @@ export function normalizeSearch(search: unknown): { rawQuery: string; q: string 
   return { rawQuery, q: rawQuery.toLowerCase() };
 }
 
-/** 按 Tier 分组（S → A → B → C → D → 未分级；空组省略，组内按 rank 升序，无效 rank 排最后并保持源顺序）。 */
+/** 按 Tier 分组（OP → S → A → B → C → D → 未分级；空组省略，组内按 rank 升序，无效 rank 排最后并保持源顺序）。 */
 export function groupComps(list: unknown): CompTierGroup<Comp>[] {
   return groupCompsByTier(normalizeComps(list));
 }
@@ -51,7 +51,7 @@ export function findComp(
   return null;
 }
 
-/** Tier 分组徽章文字：未分级显示 '–'，其余显示 S..D。 */
+/** Tier 分组徽章文字：未分级显示 '–'，其余显示 OP..D。 */
 export function tierGroupBadgeText(key: string): string {
   return key === 'none' ? '–' : key;
 }
@@ -109,7 +109,40 @@ export function compareRejectMessage(reason?: string | null): string {
 
 /** 切换筛选后的候选 filters（补默认值并 trim；不写全局状态）。 */
 export function nextFilters(filters: CompFilters, key: keyof CompFilters, value: string): CompFilters {
-  return resolveFilters({ ...filters, [key]: value });
+  return mergeFilters(filters, { [key]: value });
+}
+
+/** 合并一批筛选字段并规范化（补默认值 / trim / 空补丁字段丢弃）。 */
+export function mergeFilters(filters: CompFilters, patch: Partial<CompFilters>): CompFilters {
+  return resolveFilters({ ...filters, ...patch });
+}
+
+/**
+ * 阵容是否含纹章装备：仅检查主力单位 units[].items[].name 是否含「纹章」。
+ * 容忍缺字段 / 非数组等脏数据（按不含处理）。
+ */
+export function compHasEmblem(comp: Comp): boolean {
+  const units: readonly unknown[] = Array.isArray(comp.units) ? comp.units : [];
+  return units.some((rawUnit) => {
+    if (rawUnit === null || typeof rawUnit !== 'object') return false;
+    const items: unknown = (rawUnit as { items?: unknown }).items;
+    const list: readonly unknown[] = Array.isArray(items) ? items : [];
+    return list.some((rawItem) => {
+      if (rawItem === null || typeof rawItem !== 'object') return false;
+      const name: unknown = (rawItem as { name?: unknown }).name;
+      return typeof name === 'string' && name.includes('纹章');
+    });
+  });
+}
+
+/**
+ * 纹章开关（客户端过滤）：includeEmblem=true 原样返回；
+ * false 时剔除含纹章装备的阵容。非数组输入返回 []。
+ */
+export function filterCompsByEmblem(list: unknown, includeEmblem: boolean): Comp[] {
+  const all = normalizeComps(list);
+  if (includeEmblem) return all;
+  return all.filter((comp) => !compHasEmblem(comp));
 }
 
 /** 页面状态快照（与 usePageStatus 入参结构一致；阵容页非本地数据页）。 */

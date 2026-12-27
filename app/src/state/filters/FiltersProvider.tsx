@@ -1,5 +1,6 @@
 /**
- * 全局筛选条件（region / tier / window），合并与规范化对齐旧 store.setFilters。
+ * 全局筛选条件（region / tier / window + 可选历史补丁 version / runId），
+ * 合并与规范化对齐旧 store.setFilters。
  */
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -25,6 +26,8 @@ export function FiltersProvider({ children }: { children: ReactNode }) {
       region: p.region !== undefined ? p.region : prev.region,
       tier: p.tier !== undefined ? p.tier : prev.tier,
       window: p.window !== undefined ? p.window : prev.window,
+      version: p.version !== undefined ? p.version : prev.version,
+      runId: p.runId !== undefined ? p.runId : prev.runId,
     };
     const next = resolveFilters(merged);
     filtersRef.current = next;

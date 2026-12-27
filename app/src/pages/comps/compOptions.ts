@@ -3,6 +3,7 @@
  * 段位只保留翡翠及以上（ALL 为全部段位聚合项，首位）；value 保持 API 原始英文 code。
  */
 import type { SelectOption } from '../../components/ui/SelectField';
+import type { CompPatchOption } from '../../types';
 import { regionLabel, tierLabel, windowLabel } from '../../lib/labels';
 
 /**
@@ -42,3 +43,51 @@ export const REGION_OPTIONS: readonly SelectOption[] = [
   { value: 'jp', label: regionLabel('jp') },
   { value: 'tw', label: regionLabel('tw') },
 ];
+
+/** 补丁下拉选项：在 SelectOption 基础上携带调用 opgg_comps 需要的 version / runId。 */
+export interface PatchChoice extends SelectOption {
+  version: string;
+  runId: string;
+}
+
+/** 首项「最新补丁」：值为 ''，不传 version / runId。 */
+export const LATEST_PATCH_CHOICE: PatchChoice = {
+  value: '',
+  label: '最新补丁',
+  version: '',
+  runId: '',
+};
+
+function patchText(value: unknown): string {
+  return typeof value === 'string' ? value.trim() : '';
+}
+
+/**
+ * 由 meta.patches 生成补丁下拉选项：
+ * 首项「最新补丁」+ 各历史补丁（跳过 active 当前补丁与无 version/runId 的空条目，按 runId/version 去重）。
+ * 选项 value 用 runId（唯一快照 id），缺失时回退 version。
+ */
+export function patchChoices(patches?: readonly CompPatchOption[] | null): PatchChoice[] {
+  const out: PatchChoice[] = [LATEST_PATCH_CHOICE];
+  const list: readonly unknown[] = Array.isArray(patches) ? patches : [];
+  const seen = new Set<string>();
+  for (const raw of list) {
+    if (raw === null || typeof raw !== 'object') continue;
+    const entry = raw as Partial<CompPatchOption>;
+    if (entry.active === true) continue;
+    const version = patchText(entry.version);
+    const runId = patchText(entry.runId);
+    if (!version && !runId) continue;
+    const value = runId || version;
+    if (seen.has(value)) continue;
+    seen.add(value);
+    const patch = patchText(entry.patch) || version || runId;
+    out.push({ value, label: patch, version, runId });
+  }
+  return out;
+}
+
+/** 按下拉值查找补丁选项；未命中回退「最新补丁」。 */
+export function findPatchChoice(choices: readonly PatchChoice[], value: string): PatchChoice {
+  return choices.find((choice) => choice.value === value) ?? LATEST_PATCH_CHOICE;
+}

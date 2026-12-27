@@ -32,9 +32,9 @@ where
 }
 #[tokio::test]
 async fn live_all_six_commands_smoke() {
-    // 1. opgg_comps(None, None, None)
+    // 1. opgg_comps(None, None, None, None, None)
     let step = std::time::Instant::now();
-    let comps = live_fresh_call("opgg_comps", || opgg_comps(None, None, None)).await;
+    let comps = live_fresh_call("opgg_comps", || opgg_comps(None, None, None, None, None)).await;
     assert_eq!(
         comps["cache"]["fromCache"],
         json!(false),
@@ -59,8 +59,9 @@ async fn live_all_six_commands_smoke() {
             .as_str()
             .expect("comp.tier 应为字符串")
             .to_string();
-        assert!(!tier.is_empty());
-        assert!(comp["rank"].as_i64().unwrap_or(0) >= 1);
+        assert!(["OP", "S", "A", "B", "C", "D", "?"].contains(&tier.as_str()));
+        // rank 保留 op.gg integratedTier.rank（数字；缺失为 0），前端不展示
+        assert!(comp["rank"].as_i64().unwrap_or(-1) >= 0);
         *tier_counts.entry(tier).or_insert(0) += 1;
     }
     println!(
@@ -79,7 +80,7 @@ async fn live_all_six_commands_smoke() {
     let first_id = comp_list[0]["id"].as_str().unwrap().to_string();
     let step = std::time::Instant::now();
     let detail = live_fresh_call("opgg_comp_detail", || {
-        opgg_comp_detail(first_id.clone(), None, None, None)
+        opgg_comp_detail(first_id.clone(), None, None, None, None, None)
     })
     .await;
     assert_eq!(
@@ -219,6 +220,8 @@ async fn live_all_six_commands_smoke() {
     // 7. 不存在的 deckId：源站返回 404 flight → Err("未找到该阵容...")；若恰好有历史缓存则允许回退
     let missing = opgg_comp_detail(
         "c0000000000000000000000000000000".to_string(),
+        None,
+        None,
         None,
         None,
         None,

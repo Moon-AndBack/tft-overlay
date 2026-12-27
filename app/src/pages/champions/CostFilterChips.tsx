@@ -8,7 +8,7 @@ export interface CostFilterChipsProps {
   onToggle: (raw: string) => void;
 }
 
-/** 费用多选 chips：全部 + 1–5 费（费用色底）+ 五费+（cost > 5 才匹配）。 */
+/** 费用多选 chips：全部 + 1–5 费（费用色底）+ 5费+（cost > 5 才匹配）。 */
 export function CostFilterChips({ costs, onToggle }: CostFilterChipsProps) {
   const allActive = costs.length === 0;
   return (

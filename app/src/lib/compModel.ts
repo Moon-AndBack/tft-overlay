@@ -1,15 +1,15 @@
 /**
- * 阵容列表的纯逻辑：搜索匹配、按 Tier 分组（组内按 rank 升序）、按 id 查找、统计 tile 列表。
+ * 阵容列表的纯逻辑：搜索匹配、按 Tier 分组（组内按 rank 升序，无效 rank 保持源顺序）、按 id 查找、统计 tile 列表。
  * 与旧版 comps 页及 components 的 compStatsGrid 对齐。
  */
 import type { Comp, TierKey } from '../types';
 import { asArray, asText, fixed, int, pct } from './format';
 import { tierKey } from './tier';
 
-/** 分组键：S..D 或未分级 'none'。 */
+/** 分组键：OP..D 或未分级 'none'（tier 基于平均名次计算）。 */
 export type CompTierGroupKey = TierKey | 'none';
 
-/** 按 Tier 分组后的分组对象（分组顺序固定 S→A→B→C→D→未分级；组内按 rank 升序，无效 rank 最后并保持源顺序）。 */
+/** 按 Tier 分组后的分组对象（分组顺序固定 OP→S→A→B→C→D→未分级；组内按 rank 升序，无效 rank 最后并保持源顺序）。 */
 export interface CompTierGroup<T = Comp> {
   key: CompTierGroupKey;
   label: string;
@@ -25,6 +25,7 @@ export interface StatTile {
 }
 
 const TIER_GROUPS: readonly { key: CompTierGroupKey; label: string; cls: string }[] = [
+  { key: 'OP', label: 'OP 级', cls: 'tier-op' },
   { key: 'S', label: 'S 级', cls: 'tier-s' },
   { key: 'A', label: 'A 级', cls: 'tier-a' },
   { key: 'B', label: 'B 级', cls: 'tier-b' },
@@ -77,9 +78,8 @@ function compareCompRank(a: { rank?: unknown }, b: { rank?: unknown }): number {
 }
 
 /**
- * 按 Tier 分组：S → A → B → C → D → 未分级（'none'）；空组不返回。
- * 组内按 rank 升序（对齐 op.gg 页面 #1,#2,#3… 排行）：有限正数优先，
- * rank<=0/缺失排在最后并保持源顺序（显式源下标 tie-break 的稳定排序）。
+ * 按 Tier 分组：OP → S → A → B → C → D → 未分级（'none'）；空组不返回。
+ * 组内按 rank 升序：有限正数优先，rank<=0/缺失排在最后并保持源顺序（显式源下标 tie-break 的稳定排序）。
  * 非对象条目跳过，非数组返回 []。
  */
 export function groupCompsByTier<T extends { tier?: unknown; rank?: unknown }>(
@@ -119,19 +119,15 @@ export function findCompById<T extends { id?: unknown }>(
 
 /**
  * 核心统计格列表（顺序与旧 compStatsGrid 一致）：
- * 平均名次 / 前四率 / 吃鸡率 / 选取率 / 场次，可选追加评分。
+ * 平均名次 / 前四率 / 吃鸡率 / 选取率 / 场次。
  */
-export function compStatTiles(stats: unknown, opts?: { includeScore?: boolean }): StatTile[] {
+export function compStatTiles(stats: unknown): StatTile[] {
   const st: Record<string, unknown> = isRecord(stats) ? stats : {};
-  const tiles: StatTile[] = [
+  return [
     { label: '平均名次', value: fixed(st.avgPlacement, 2), title: '平均名次（越低越好）' },
     { label: '前四率', value: pct(st.top4Rate), title: '进入前四名的概率' },
     { label: '吃鸡率', value: pct(st.winRate), title: '获得第一名的概率' },
     { label: '选取率', value: pct(st.pickRate), title: '阵容选取率' },
     { label: '场次', value: int(st.count), title: '样本对局数' },
   ];
-  if (opts && opts.includeScore) {
-    tiles.push({ label: '评分', value: fixed(st.score, 2), title: 'op.gg 综合评分' });
-  }
-  return tiles;
 }

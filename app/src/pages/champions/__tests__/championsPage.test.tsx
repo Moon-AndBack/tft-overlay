@@ -191,14 +191,14 @@ describe('英雄列表：费用多选 chips', () => {
     makeChampion({ key: 'C7', name: '七费', cost: 7, stats: makeStats({ avgPlacement: 4.3, totalCount: 10 }) }),
   ];
 
-  it('chips 顺序与费用类；五费+ 仅匹配 cost > 5；多选取并集；全部重置', async () => {
+  it('chips 顺序与费用类；5费+ 仅匹配 cost > 5；多选取并集；全部重置', async () => {
     championsMock.mockResolvedValue(makeChampionListResponse(list));
     const { container } = renderChampionsPage();
     await screen.findByText('一费');
 
     const group = screen.getByRole('group', { name: '费用筛选' });
     const buttons = within(group).getAllByRole('button');
-    expect(buttons.map((b) => b.textContent)).toEqual(['全部', '1 费', '2 费', '3 费', '4 费', '5 费', '五费+']);
+    expect(buttons.map((b) => b.textContent)).toEqual(['全部', '1 费', '2 费', '3 费', '4 费', '5 费', '5费+']);
     expect(buttons[0]).toHaveClass('cost-chip', 'is-active');
     expect(buttons[0]).toHaveAttribute('aria-pressed', 'true');
     expect(buttons[1]).toHaveClass('cost-chip', 'cost-1');
@@ -210,13 +210,13 @@ describe('英雄列表：费用多选 chips', () => {
     expect(buttons[6]).not.toHaveClass('cost-5');
     for (const btn of buttons.slice(1)) expect(btn).toHaveAttribute('aria-pressed', 'false');
 
-    const fivePlus = within(group).getByRole('button', { name: '五费+' });
+    const fivePlus = within(group).getByRole('button', { name: '5费+' });
     const allBtn = within(group).getByRole('button', { name: '全部' });
     const fiveBtn = within(group).getByRole('button', { name: '5 费' });
     const oneBtn = within(group).getByRole('button', { name: '1 费' });
     const threeBtn = within(group).getByRole('button', { name: '3 费' });
 
-    // 五费+：只有 7 费（5 费不匹配）
+    // 5费+：只有 7 费（5 费不匹配）
     fireEvent.click(fivePlus);
     expect(fivePlus).toHaveAttribute('aria-pressed', 'true');
     expect(fivePlus).toHaveClass('is-active');
@@ -225,7 +225,7 @@ describe('英雄列表：费用多选 chips', () => {
     expect(cardNames(container)).toEqual(['七费']);
     expect(screen.queryByText('五费')).toBeNull();
     expect(container.querySelector('.list-summary')).toHaveTextContent(
-      '显示 1 / 4 名英雄 · 费用筛选 五费+ · 按平均名次排行',
+      '显示 1 / 4 名英雄 · 费用筛选 5费+ · 按平均名次排行',
     );
 
     // 追加 5 费：并集 = 5 费 + 7 费（按平均名次排序）
@@ -233,9 +233,9 @@ describe('英雄列表：费用多选 chips', () => {
     expect(fiveBtn).toHaveAttribute('aria-pressed', 'true');
     expect(fiveBtn).toHaveClass('is-active');
     expect(cardNames(container)).toEqual(['五费', '七费']);
-    expect(container.querySelector('.list-summary')).toHaveTextContent('费用筛选 5 费 / 五费+');
+    expect(container.querySelector('.list-summary')).toHaveTextContent('费用筛选 5 费 / 5费+');
 
-    // 再点 5 费取消 → 只剩五费+
+    // 再点 5 费取消 → 只剩5费+
     fireEvent.click(fiveBtn);
     expect(fiveBtn).toHaveAttribute('aria-pressed', 'false');
     expect(cardNames(container)).toEqual(['七费']);

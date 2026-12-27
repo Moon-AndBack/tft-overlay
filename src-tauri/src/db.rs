@@ -88,6 +88,12 @@ pub(crate) fn init_schema(conn: &Connection) -> Result<(), String> {
              comp_id  TEXT PRIMARY KEY,
              payload  TEXT NOT NULL,
              saved_at TEXT NOT NULL
+         );
+         CREATE TABLE IF NOT EXISTS simulator_plans (
+             id         TEXT PRIMARY KEY,
+             name       TEXT NOT NULL,
+             payload    TEXT NOT NULL,
+             updated_at TEXT NOT NULL
          );",
     )
     .map_err(|err| format!("初始化数据库表失败: {err}"))
@@ -242,6 +248,38 @@ pub(crate) fn cache_write_at(
     )
     .map(|_| ())
     .map_err(|err| format!("写入缓存失败 (module={module}): {err}"))
+}
+
+/// 删除同一 module 下除 keep_key 之外的旧缓存行。
+pub(crate) fn cache_delete_module_except(
+    conn: &Connection,
+    module: &str,
+    keep_key: &str,
+) -> Result<usize, String> {
+    conn.execute(
+        "DELETE FROM opgg_cache WHERE module = ?1 AND cache_key != ?2",
+        params![module, keep_key],
+    )
+    .map_err(|err| format!("清理旧缓存失败 (module={module}): {err}"))
+}
+
+/// 删除同 deckId 的旧 comp detail 缓存行（保留 keep_key）。
+pub(crate) fn cache_delete_comp_detail_same_deck_except(
+    conn: &Connection,
+    module: &str,
+    keep_key: &str,
+    deck_id: &str,
+) -> Result<usize, String> {
+    if deck_id.trim().is_empty() {
+        return Ok(0);
+    }
+    let suffix = format!(":{deck_id}");
+    conn.execute(
+        "DELETE FROM opgg_cache
+         WHERE module = ?1 AND cache_key != ?2 AND cache_key LIKE ('%' || ?3)",
+        params![module, keep_key, suffix],
+    )
+    .map_err(|err| format!("清理旧阵容详情缓存失败 (deckId={deck_id}): {err}"))
 }
 
 #[cfg(test)]

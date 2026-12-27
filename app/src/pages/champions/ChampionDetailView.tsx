@@ -80,8 +80,8 @@ export function ChampionDetailView({
     <div className="page champions-page detail-page">
       <div className="champs-toolbar champ-detail-toolbar">
         <div className="detail-topbar">
-          <Button variant="ghost" size="sm" className="detail-back" onClick={onBack}>
-            ← 返回英雄列表
+          <Button size="sm" className="detail-back" title="返回英雄列表" onClick={onBack}>
+            返回英雄列表
           </Button>
           <div className="champ-detail-controls">
             <SelectField

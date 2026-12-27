@@ -78,7 +78,8 @@
   --success-soft: rgba(108, 203, 95, 0.18);
   --critical-soft: rgba(255, 153, 164, 0.18);
 
-  /* Tier 语义色（Win11 dark 调性） */
+  /* Tier 语义色（Win11 dark 调性；OP 为 S 之上的最高档，用暖橙区分） */
+  --tier-op: #ffb45c;
   --tier-s: #fce100;
   --tier-a: #b18cff;
   --tier-b: #5ab0ff;

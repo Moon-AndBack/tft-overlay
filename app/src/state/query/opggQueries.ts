@@ -68,6 +68,8 @@ const fetchItemsGuide = (): Promise<ItemsGuideResponse> => apiItemsGuide();
 
 export function useCompsQuery(filters: CompFilters): OpggQueryResult<CompsResponse> {
   const f = resolveFilters(filters);
+  const version = f.version ?? '';
+  const runId = f.runId ?? '';
   const cache = useMemo<QueryCacheAdapter<CompsResponse>>(
     () => ({
       get: () => dataCache.getComps(f)?.response ?? null,
@@ -75,13 +77,23 @@ export function useCompsQuery(filters: CompFilters): OpggQueryResult<CompsRespon
         dataCache.setComps(f, response);
       },
       getFetchedAt: () => dataCache.getComps(f)?.fetchedAt ?? null,
-      load: () => readCache('comps', { region: f.region, tier: f.tier, window: f.window }),
+      // 磁盘缓存接口不带补丁参数：历史补丁查询不读盘，避免误展示最新补丁的缓存。
+      ...(version || runId
+        ? {}
+        : { load: () => readCache('comps', { region: f.region, tier: f.tier, window: f.window }) }),
     }),
-    [f.region, f.tier, f.window],
+    [f.region, f.tier, f.window, version, runId],
   );
   const fetcher = useCallback(
-    () => apiComps({ region: f.region, tier: f.tier, window: f.window }),
-    [f.region, f.tier, f.window],
+    () =>
+      apiComps({
+        region: f.region,
+        tier: f.tier,
+        window: f.window,
+        ...(version ? { version } : {}),
+        ...(runId ? { runId } : {}),
+      }),
+    [f.region, f.tier, f.window, version, runId],
   );
   return useOpggQuery<CompsResponse>({
     cacheKey: compsCacheKey(f),
@@ -245,6 +257,8 @@ export function useFitCompsQuery(
   filters: CompFilters,
 ): OpggQueryResult<CompsResponse> {
   const f = resolveFilters(filters);
+  const version = f.version ?? '';
+  const runId = f.runId ?? '';
   const key = typeof championKey === 'string' ? championKey.trim() : '';
   const cache = useMemo<QueryCacheAdapter<CompsResponse>>(
     () => ({
@@ -253,13 +267,23 @@ export function useFitCompsQuery(
         dataCache.setComps(f, response);
       },
       getFetchedAt: () => dataCache.getComps(f)?.fetchedAt ?? null,
-      load: () => readCache('comps', { region: f.region, tier: f.tier, window: f.window }),
+      // 与 useCompsQuery 一致：磁盘缓存接口不带补丁参数，历史补丁查询不读盘。
+      ...(version || runId
+        ? {}
+        : { load: () => readCache('comps', { region: f.region, tier: f.tier, window: f.window }) }),
     }),
-    [f.region, f.tier, f.window],
+    [f.region, f.tier, f.window, version, runId],
   );
   const fetcher = useCallback(
-    () => apiComps({ region: f.region, tier: f.tier, window: f.window }),
-    [f.region, f.tier, f.window],
+    () =>
+      apiComps({
+        region: f.region,
+        tier: f.tier,
+        window: f.window,
+        ...(version ? { version } : {}),
+        ...(runId ? { runId } : {}),
+      }),
+    [f.region, f.tier, f.window, version, runId],
   );
   return useOpggQuery<CompsResponse>({
     cacheKey: key ? compsCacheKey(f) : null,

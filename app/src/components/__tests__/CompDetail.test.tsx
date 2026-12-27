@@ -95,7 +95,7 @@ describe('ChampionHero', () => {
 });
 
 describe('CompDetailHero', () => {
-  it('大 Tier 徽章、名称、标签组（含排名/难度、无重复 #rank）与 6 格统计', () => {
+  it('大 Tier 徽章、名称、标签组（含难度，不显示排名/评分）与 5 格统计', () => {
     const comp = makeComp({ tier: 'A', rank: 5, difficulty: 3, cost: 30, level: 8 });
     const { container } = render(<CompDetailHero comp={comp} />);
     const hero = container.querySelector('.detail-hero');
@@ -104,21 +104,20 @@ describe('CompDetailHero', () => {
     expect(hero?.querySelector('.tier-badge')).toHaveTextContent('A');
     expect(screen.getByRole('heading', { level: 2, name: '测试阵容' })).toHaveClass('detail-title');
     const tags = Array.from(container.querySelectorAll('.comp-tags .tag'));
-    expect(tags.map((el) => el.textContent)).toEqual(['费用 30', '等级 8', '运营', '排名 #5', '难度 3']);
+    expect(tags.map((el) => el.textContent)).toEqual(['费用 30', '等级 8', '运营', '难度 3']);
     expect(container.querySelector('.tag-diff')).toHaveAttribute('title', '阵容难度');
+    expect(container.querySelector('.tag-rank')).toBeNull();
 
     const grid = container.querySelector('.stat-grid.stat-grid-detail');
     const tiles = Array.from(grid?.querySelectorAll('.stat-tile') ?? []);
-    expect(tiles).toHaveLength(6);
+    expect(tiles).toHaveLength(5);
     expect(tiles.map((tile) => tile.querySelector('.stat-label')?.textContent)).toEqual([
       '平均名次',
       '前四率',
       '吃鸡率',
       '选取率',
       '场次',
-      '评分',
     ]);
-    expect(tiles[5].querySelector('.stat-value')?.textContent).toBe('9.50');
   });
 
   it('缺少有效 rank / difficulty 时不渲染对应标签；空名回退', () => {
@@ -162,12 +161,11 @@ describe('CompDetailHero', () => {
     expect(els[0]).toHaveAttribute('title', '获得1个【瑟提】。');
     expect(els[1]).toHaveClass('req-badge', 'is-emblem');
     expect(els[1]).toHaveAttribute('title', '携带者获得【海之歌】羁绊。');
-    // 原有 .tag 标签组不受影响
+    // 原有 .tag 标签组不受影响（不再显示综合排名）
     expect(Array.from(container.querySelectorAll('.comp-tags .tag')).map((el) => el.textContent)).toEqual([
       '费用 24',
       '等级 9',
       '运营',
-      '排名 #1',
       '难度 2',
     ]);
 

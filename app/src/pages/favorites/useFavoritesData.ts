@@ -4,9 +4,10 @@
  * - 对比选择：首次进入对比篮优先 → 候选前 3；后续失效过滤/截断；点选超 3 toast；不写回对比篮
  * - 收藏详情：先展示收藏快照；用挂载时的筛选快照经 dataCache 命中或请求 compDetail 补站位；
  *   详情失败仅回传站位错误且不 toast、状态保持本地收藏；刷新详情强制绕过缓存
+ * - 我的创建：独立加载 simulator_plans，按当前分区刷新
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { Comp, CompDetailResponse, FavoriteEntry, Positioning } from '../../types';
+import type { Comp, CompDetailResponse, FavoriteEntry, Positioning, SimulatorPlanRecord } from '../../types';
 import { compDetail } from '../../api';
 import { errorMessage } from '../../api/errors';
 import { compDetailCacheKey, dataCache } from '../../lib/dataCache';
@@ -25,11 +26,26 @@ import {
   toggleComparePick as togglePickLogic,
 } from './compareLogic';
 import type { CompareCandidate } from './compareLogic';
+import { useMyPlans } from './useMyPlans';
 
-export type FavoritesView = 'list' | 'compare' | 'detail';
+export type FavoritesView = 'list' | 'compare' | 'detail' | 'planEdit';
+export type FavoritesSection = 'bigData' | 'myPlans';
+export interface FavoritesCompImport {
+  comp: unknown;
+  positioning?: unknown;
+  name?: string;
+}
+
+export interface FavoritesInitial {
+  section?: FavoritesSection;
+  view?: FavoritesView;
+  planId?: string | null;
+  compImport?: FavoritesCompImport | null;
+}
 
 export interface FavoritesData {
   view: FavoritesView;
+  section: FavoritesSection;
   entries: readonly FavoriteEntry[];
   loading: boolean;
   error: string | null;
@@ -47,13 +63,24 @@ export interface FavoritesData {
   isDetailInCompare: boolean;
   compareFull: boolean;
   favoritePending: boolean;
+  plans: readonly SimulatorPlanRecord[];
+  plansLoading: boolean;
+  plansError: string | null;
+  plansBusyIds: ReadonlySet<string>;
+  editingPlanId: string | null;
+  compImport: FavoritesCompImport | null;
+  switchSection: (section: FavoritesSection) => void;
   switchView: (view: 'list' | 'compare') => boolean;
   reloadFavorites: (options?: { force?: boolean }) => Promise<void>;
+  reloadPlans: () => Promise<void>;
   openDetail: (entry: FavoriteEntry) => boolean;
+  openPlanCreate: () => void;
+  openPlanEdit: (planId: string) => void;
   backToList: () => void;
   toggleComparePick: (id: string) => void;
   toggleFavorite: (comp: Comp) => void;
   removeFavorite: (id: string) => void;
+  deletePlan: (id: string) => void;
   toggleCompare: (comp: Comp) => void;
   retryDetail: () => void;
   refresh: () => Promise<void>;
@@ -65,11 +92,12 @@ function readCompId(value: unknown): string {
   return typeof id === 'string' && id ? id : '';
 }
 
-export function useFavoritesData(initialView: 'list' | 'compare'): FavoritesData {
+export function useFavoritesData(initial: FavoritesInitial = {}): FavoritesData {
   const favorites = useFavorites();
   const compare = useCompare();
   const toast = useToast();
   const filters = useFiltersSnapshot();
+  const myPlans = useMyPlans();
   // 后台静默预热英雄列表（快照 filters.region）：供收藏卡头像 / 详情单位 / 棋盘格 tooltip 读取技能；
   // 失败不 toast，不影响页面其它功能；查询完成后触发重渲染让技能段出现。
   const championPrefetch = useChampionsQuery(filters.region, { silent: true });
@@ -79,9 +107,20 @@ export function useFavoritesData(initialView: 'list' | 'compare'): FavoritesData
     removeFavorite: runRemoveFavorite,
   } = useFavoriteActions();
 
+  const initialSection: FavoritesSection = initial.section === 'myPlans' ? 'myPlans' : 'bigData';
+  const initialView: FavoritesView =
+    initial.view === 'compare' || initial.view === 'detail' || initial.view === 'planEdit' || initial.view === 'list'
+      ? initial.view
+      : 'list';
+  const initialPlanId = typeof initial.planId === 'string' && initial.planId.trim() ? initial.planId.trim() : null;
+  const initialCompImport = initial.compImport && initial.compImport.comp ? initial.compImport : null;
+
+  const [section, setSection] = useState<FavoritesSection>(initialSection);
   const [view, setView] = useState<FavoritesView>(initialView);
   const [detailEntry, setDetailEntry] = useState<FavoriteEntry | null>(null);
   const [compareSelection, setCompareSelection] = useState<string[] | null>(null);
+  const [editingPlanId, setEditingPlanId] = useState<string | null>(initialView === 'planEdit' ? initialPlanId : null);
+  const [compImport, setCompImport] = useState<FavoritesCompImport | null>(initialView === 'planEdit' ? initialCompImport : null);
 
   const mountedRef = useRef(true);
   useEffect(() => {
@@ -114,6 +153,10 @@ export function useFavoritesData(initialView: 'list' | 'compare'): FavoritesData
     mountHandledRef.current = true;
     if (!favorites.loaded) void reloadFavorites({ force: false });
   }, [favorites.loaded, reloadFavorites]);
+
+  const reloadPlans = useCallback(async (): Promise<void> => {
+    await myPlans.reloadPlans();
+  }, [myPlans.reloadPlans]);
 
   /* ------------------------------ 对比候选与选择 ------------------------------ */
 
@@ -155,18 +198,38 @@ export function useFavoritesData(initialView: 'list' | 'compare'): FavoritesData
 
   /* ------------------------------ 视图切换与详情入口 ------------------------------ */
 
+  const switchSection = useCallback(
+    (target: FavoritesSection): void => {
+      setSection(target);
+      setEditingPlanId(null);
+      setCompImport(null);
+      if (target === 'bigData') {
+        setView('list');
+        setDetailEntry(null);
+      } else {
+        setView('list');
+        setDetailEntry(null);
+        if (!myPlans.loaded && !myPlans.loading) void myPlans.reloadPlans();
+      }
+    },
+    [myPlans],
+  );
+
   const switchView = useCallback(
     (target: 'list' | 'compare'): boolean => {
       if (target !== 'list' && target !== 'compare') return false;
-      if (view === target) return false;
+      if (section !== 'bigData') setSection('bigData');
+      if (view === target && section === 'bigData') return false;
       setView(target);
       setDetailEntry(null);
+      setEditingPlanId(null);
+      setCompImport(null);
       if (target === 'compare' && !favorites.loaded && !favorites.loading) {
         void reloadFavorites({ force: false });
       }
       return true;
     },
-    [view, favorites.loaded, favorites.loading, reloadFavorites],
+    [view, section, favorites.loaded, favorites.loading, reloadFavorites],
   );
 
   const openDetail = useCallback(
@@ -181,17 +244,46 @@ export function useFavoritesData(initialView: 'list' | 'compare'): FavoritesData
         toast('未找到该收藏', 'warn', 2400);
         return false;
       }
+      setSection('bigData');
       setDetailEntry(live);
+      setEditingPlanId(null);
+      setCompImport(null);
       setView('detail');
       return true;
     },
     [favorites.entries, toast],
   );
 
+  const openPlanCreate = useCallback((): void => {
+    setSection('myPlans');
+    setDetailEntry(null);
+    setEditingPlanId(null);
+    setCompImport(null);
+    setView('planEdit');
+  }, []);
+
+  const openPlanEdit = useCallback((planId: string): void => {
+    const id = typeof planId === 'string' ? planId.trim() : '';
+    if (!id) return;
+    setSection('myPlans');
+    setDetailEntry(null);
+    setEditingPlanId(id);
+    setCompImport(null);
+    setView('planEdit');
+  }, []);
+
   const backToList = useCallback((): void => {
+    if (view === 'planEdit') {
+      setSection('myPlans');
+      setView('list');
+      setEditingPlanId(null);
+      setCompImport(null);
+      void myPlans.reloadPlans();
+      return;
+    }
     setView('list');
     setDetailEntry(null);
-  }, []);
+  }, [view, myPlans]);
 
   /* ------------------------------ 收藏详情补全（站位） ------------------------------ */
 
@@ -212,7 +304,6 @@ export function useFavoritesData(initialView: 'list' | 'compare'): FavoritesData
     return compDetail(detailId, { region: filters.region, tier: filters.tier, window: filters.window });
   }, [filters, detailId]);
 
-  // 共享 useCompDetailQuery 自动失败会 toast，与「详情失败不 toast」冲突；这里复用 useOpggQuery + 同一缓存键，errorToast=null。
   const detailQuery: OpggQueryResult<CompDetailResponse> = useOpggQuery<CompDetailResponse>({
     cacheKey: view === 'detail' && detailId ? compDetailCacheKey(filters, detailId) : null,
     cache: detailCache,
@@ -268,6 +359,13 @@ export function useFavoritesData(initialView: 'list' | 'compare'): FavoritesData
     [runRemoveFavorite],
   );
 
+  const deletePlan = useCallback(
+    (id: string): void => {
+      void myPlans.deletePlan(id);
+    },
+    [myPlans],
+  );
+
   const toggleCompare = useCallback(
     (comp: Comp): void => {
       const res = compare.toggleCompare(comp);
@@ -283,16 +381,18 @@ export function useFavoritesData(initialView: 'list' | 'compare'): FavoritesData
   );
 
   const refresh = useCallback((): Promise<void> => {
+    if (section === 'myPlans') return reloadPlans();
     if (view === 'detail' && detailEntry && readCompId(detailEntry.comp)) {
       return detailQuery.refresh().catch(() => {
         /* 详情刷新失败仅展示在站位区，状态保持本地收藏且不额外 toast */
       });
     }
     return reloadFavorites({ force: true });
-  }, [view, detailEntry, detailQuery, reloadFavorites]);
+  }, [section, view, detailEntry, detailQuery, reloadFavorites, reloadPlans]);
 
   return {
     view,
+    section,
     entries: favorites.entries,
     championCacheStamp: championPrefetch.data
       ? (dataCache.getChampions(filters.region)?.fetchedAt ?? 1)
@@ -311,13 +411,24 @@ export function useFavoritesData(initialView: 'list' | 'compare'): FavoritesData
     isDetailInCompare,
     compareFull,
     favoritePending,
+    plans: myPlans.plans,
+    plansLoading: myPlans.loading,
+    plansError: myPlans.error,
+    plansBusyIds: myPlans.busyIds,
+    editingPlanId,
+    compImport,
+    switchSection,
     switchView,
     reloadFavorites,
+    reloadPlans,
     openDetail,
+    openPlanCreate,
+    openPlanEdit,
     backToList,
     toggleComparePick,
     toggleFavorite,
     removeFavorite,
+    deletePlan,
     toggleCompare,
     retryDetail,
     refresh,

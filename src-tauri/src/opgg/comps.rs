@@ -6,6 +6,7 @@ use super::helpers::{
     array_slice, bool_field, i64_field, i64_field_or, non_empty_str, opt_number_field,
     run_id_to_iso, str_field, string_list_field, value_to_f64, value_to_i64, value_to_strict_i64,
 };
+use super::patches::normalize_patch_options;
 // ---------------------------------------------------------------------------
 // 3.2 阵容列表
 // ---------------------------------------------------------------------------
@@ -248,6 +249,74 @@ pub(crate) fn normalize_comp_stats(stats: Option<&Value>) -> Value {
     Value::Object(map)
 }
 
+/// Tier 阈值（avgPlacement 上限，越低越好）：OP 是 S 之上的最高档。
+/// 3.90 取浏览器实测 3.72=OP、4.00=S 的保守中点；常量集中于此便于后续调整。
+const TIER_OP_MAX_AVG: f64 = 3.90;
+const TIER_S_MAX_AVG: f64 = 4.20;
+const TIER_A_MAX_AVG: f64 = 4.35;
+const TIER_B_MAX_AVG: f64 = 4.50;
+const TIER_C_MAX_AVG: f64 = 4.70;
+
+/// 按平均名次计算阵容等级（仅使用 avgPlacement，不使用 op.gg integratedTier）。
+/// 阈值：<=3.90 OP, <=4.20 S, <=4.35 A, <=4.50 B, <=4.70 C, >4.70 D；缺失/非有限 avgPlacement => "?"。
+pub(crate) fn tier_from_avg_placement(avg_placement: Option<f64>) -> String {
+    let Some(avg) = avg_placement.filter(|v| v.is_finite()) else {
+        return "?".to_string();
+    };
+    if avg <= TIER_OP_MAX_AVG {
+        "OP".to_string()
+    } else if avg <= TIER_S_MAX_AVG {
+        "S".to_string()
+    } else if avg <= TIER_A_MAX_AVG {
+        "A".to_string()
+    } else if avg <= TIER_B_MAX_AVG {
+        "B".to_string()
+    } else if avg <= TIER_C_MAX_AVG {
+        "C".to_string()
+    } else {
+        "D".to_string()
+    }
+}
+
+/// 从 stats.avgPlacement 计算阵容 tier/rank（rank 固定为 0）：仅作为 op.gg 未提供档位时的兜底。
+pub(crate) fn tier_rank_from_stats(stats: Option<&Value>) -> (String, i64) {
+    let avg = stats
+        .and_then(|s| s.get("avgPlacement"))
+        .and_then(value_to_f64);
+    (tier_from_avg_placement(avg), 0)
+}
+
+/// op.gg 阵容档位的合法取值（大写），与前端 TierKey / TIER_ORDER 一致。
+const OPGG_TIERS: [&str; 6] = ["OP", "S", "A", "B", "C", "D"];
+
+/// 规范化 op.gg 档位字符串：trim + ASCII 大写，仅接受 OP/S/A/B/C/D；
+/// 缺失、空串、非字符串或未知取值返回 None。
+pub(crate) fn normalize_opgg_tier(value: Option<&Value>) -> Option<String> {
+    let upper = value?.as_str()?.trim().to_ascii_uppercase();
+    OPGG_TIERS.contains(&upper.as_str()).then_some(upper)
+}
+
+/// 取 op.gg 自带的阵容档位与排名：优先 `stats.tier`，未知/缺失再回退 `integratedTier.tier`；
+/// `rank` 保留 `integratedTier.rank`（数字，缺失为非数字时为 0；前端不展示 rank）。
+/// 两个 tier 来源都不可用时返回 None，交由 avgPlacement 计算兜底。
+pub(crate) fn opgg_tier_rank(comp: &Value) -> Option<(String, i64)> {
+    let stats = comp.get("stats");
+    let tier = normalize_opgg_tier(stats.and_then(|s| s.get("tier")))
+        .or_else(|| normalize_opgg_tier(comp.get("integratedTier").and_then(|t| t.get("tier"))))?;
+    let rank = comp
+        .get("integratedTier")
+        .and_then(|t| t.get("rank"))
+        .and_then(value_to_i64)
+        .unwrap_or(0);
+    Some((tier, rank))
+}
+
+/// 阵容 tier/rank：完全使用 op.gg 返回的数据（`stats.tier` → `integratedTier.tier/rank`）；
+/// 仅当 op.gg 未提供可用档位时，才回退到 avgPlacement 阈值计算（保证不崩溃）。
+pub(crate) fn tier_rank_from_comp(comp: &Value) -> (String, i64) {
+    opgg_tier_rank(comp).unwrap_or_else(|| tier_rank_from_stats(comp.get("stats")))
+}
+
 /// 归一化 `requirementBadges`（v1.2）：仅保留对象项，白名单输出
 /// `{type, key, name, imageUrl, description}`；字符串字段 trim 后保留原文，缺失/非字符串补 `""`；
 /// 缺失/null/非数组返回 `[]`；保持源顺序。
@@ -305,9 +374,7 @@ pub(crate) fn build_comp(
 }
 
 pub(crate) fn normalize_comp_from_list(comp: &Value, tables: &CompTables) -> Value {
-    let integrated = comp.get("integratedTier");
-    let tier = integrated.map(|v| str_field(v, "tier")).unwrap_or_default();
-    let rank = integrated.and_then(|v| i64_field(v, "rank")).unwrap_or(0);
+    let (tier, rank) = tier_rank_from_comp(comp);
     let units: Vec<Value> = array_slice(comp.get("units"))
         .iter()
         .filter_map(|unit| normalize_list_unit(unit, tables))
@@ -360,6 +427,7 @@ pub(crate) fn build_comps_meta(
         "window": window,
         "gameCount": game_count,
         "newPatchAnalyzing": new_patch_analyzing,
+        "patches": normalize_patch_options(metadata),
     })
 }
 

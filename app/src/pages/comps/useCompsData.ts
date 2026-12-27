@@ -29,7 +29,7 @@ import {
   buildListStatus,
   compareRejectMessage,
   findComp,
-  nextFilters,
+  mergeFilters,
   normalizeComps,
 } from './logic';
 import type { PageStatusSnapshot } from './logic';
@@ -72,8 +72,15 @@ export interface CompsData {
   toggleFavorite: (comp: Comp) => void;
   compare: CompsCompareState;
   changeFilter: (key: keyof CompFilters, value: string) => void;
+  /** 切换历史补丁（version / runId 成对；空串 = 最新补丁）。 */
+  changePatch: (version: string, runId: string) => void;
   changeSearch: (value: string) => void;
+  /** 立即应用当前搜索词（取消防抖）。 */
+  applySearch: () => void;
   clearSearch: () => void;
+  /** 纹章开关（客户端过滤）：默认 true 不隐藏；false 时隐藏含纹章装备的阵容。 */
+  includeEmblem: boolean;
+  setIncludeEmblem: (include: boolean) => void;
   openDetail: (comp: Comp) => void;
   backToList: () => void;
   retryList: () => void;
@@ -92,6 +99,7 @@ export function useCompsData(): CompsData {
   const [detailComp, setDetailComp] = useState<Comp | null>(null);
   const [searchInput, setSearchInput] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
+  const [includeEmblem, setIncludeEmblem] = useState(true);
 
   // 列表查询（comps 是全局 filters 唯一写入方，读取 live filters）
   const compsQuery = useCompsQuery(filters);
@@ -150,19 +158,37 @@ export function useCompsData(): CompsData {
     setSearchQuery('');
   }, []);
 
+  // 搜索按钮：取消防抖，立即用当前输入更新过滤关键词。
+  const applySearch = useCallback(() => {
+    debouncedSearchRef.current?.cancel();
+    setSearchQuery(searchInput);
+  }, [searchInput]);
+
   // 筛选切换：旧 handleChange = setFilters(patch) + loadComps(force:true)。
   // useCompsQuery 在新 key 命中 dataCache 时只回显缓存不发请求；此时在新 key 生效后 refresh() 强制重拉。
   // 缓存未命中时 hook 自身的自动请求已是实时请求，无需重复请求。
   const forceKeyRef = useRef<string | null>(null);
   const currentKey = filtersKey(filters);
-  const changeFilter = useCallback(
-    (key: keyof CompFilters, value: string) => {
-      const next = nextFilters(filters, key, value);
+  const applyFilterPatch = useCallback(
+    (patch: Partial<CompFilters>) => {
+      const next = mergeFilters(filters, patch);
       const cachedNext = dataCache.getComps(next);
       forceKeyRef.current = cachedNext && cachedNext.response ? filtersKey(next) : null;
-      setFilters({ [key]: value });
+      setFilters(patch);
     },
     [filters, setFilters],
+  );
+  const changeFilter = useCallback(
+    (key: keyof CompFilters, value: string) => {
+      applyFilterPatch({ [key]: value });
+    },
+    [applyFilterPatch],
+  );
+  const changePatch = useCallback(
+    (version: string, runId: string) => {
+      applyFilterPatch({ version, runId });
+    },
+    [applyFilterPatch],
   );
 
   useEffect(() => {
@@ -332,8 +358,12 @@ export function useCompsData(): CompsData {
       toggleFavorite,
       compare: compareState,
       changeFilter,
+      changePatch,
       changeSearch,
+      applySearch,
       clearSearch,
+      includeEmblem,
+      setIncludeEmblem,
       openDetail,
       backToList,
       retryList,
@@ -351,8 +381,11 @@ export function useCompsData(): CompsData {
       toggleFavorite,
       compareState,
       changeFilter,
+      changePatch,
       changeSearch,
+      applySearch,
       clearSearch,
+      includeEmblem,
       openDetail,
       backToList,
       retryList,

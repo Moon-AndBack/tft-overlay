@@ -151,7 +151,7 @@ describe('装备详情：头卡 / 描述清洗 / 配方跳转 / 散件关联成�
     expect(screen.getByText('暂无描述')).toBeInTheDocument();
     expect(container.querySelector('.item-related-section')).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: '← 返回装备列表' }));
+    fireEvent.click(screen.getByRole('button', { name: '返回装备列表' }));
     await screen.findByText('合成速查');
     fireEvent.click(screen.getByText('无配方核心'));
     await screen.findByRole('heading', { level: 2, name: '无配方核心' });

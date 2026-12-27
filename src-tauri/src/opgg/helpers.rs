@@ -18,6 +18,13 @@ pub(crate) fn normalize_param(value: Option<String>, default: &str) -> String {
     }
 }
 
+/// 可选参数归一化：trim 后为空串视为未传（`None`）。
+pub(crate) fn normalize_optional_param(value: Option<String>) -> Option<String> {
+    value
+        .map(|raw| raw.trim().to_string())
+        .filter(|trimmed| !trimmed.is_empty())
+}
+
 pub(crate) fn now_iso() -> String {
     Utc::now().to_rfc3339_opts(SecondsFormat::Millis, true)
 }

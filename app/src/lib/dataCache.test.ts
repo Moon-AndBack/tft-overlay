@@ -125,6 +125,9 @@ describe('dataCache 键格式（与旧 store.js 一致）', () => {
     expect(compsCacheKey()).toBe('comps:global|EMERALD+|72');
     expect(compsCacheKey({ region: 'kr', tier: 'DIAMOND', window: '24' })).toBe('comps:kr|DIAMOND|24');
     expect(compsCacheKey({ region: ' kr ' })).toBe('comps:kr|EMERALD+|72');
+    expect(compsCacheKey({ region: 'kr', version: '19.2', runId: 'run-1' })).toBe(
+      'comps:kr|EMERALD+|72|19.2|run-1',
+    );
 
     expect(compDetailCacheKey({ region: 'kr' }, 'deck1')).toBe('comp-detail:kr|EMERALD+|72:deck1');
     expect(compDetailCacheKey(undefined, 'd')).toBe('comp-detail:global|EMERALD+|72:d');

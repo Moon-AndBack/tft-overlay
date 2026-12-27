@@ -167,7 +167,7 @@ describe('英雄详情：进入、展示与返回', () => {
     expect(fitPanel).toHaveAttribute('hidden');
 
     // 顶部返回栏 + 段位选择器
-    expect(screen.getByRole('button', { name: '← 返回英雄列表' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '返回英雄列表' })).toBeInTheDocument();
     expect(screen.getByText('段位 全部段位 · 区域 全球')).toHaveClass('champ-detail-ctx');
 
     // 头卡（ChampionHero）
@@ -285,7 +285,7 @@ describe('英雄详情：进入、展示与返回', () => {
     expect(compsMock).toHaveBeenCalledTimes(1);
 
     // 返回列表：保留搜索/费用筛选与名次排序，恢复滚动
-    fireEvent.click(screen.getByRole('button', { name: '← 返回英雄列表' }));
+    fireEvent.click(screen.getByRole('button', { name: '返回英雄列表' }));
     expect(container.querySelector('.champs-toolbar')).toBeInTheDocument();
     expect(container.querySelector('#champ-detail-body')).toBeNull();
     expect(screen.getByRole('button', { name: '3 费' })).toHaveAttribute('aria-pressed', 'true');

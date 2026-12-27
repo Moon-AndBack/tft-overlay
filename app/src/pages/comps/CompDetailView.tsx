@@ -8,6 +8,16 @@ import { asArray, asText } from '../../lib/format';
 import { PageScroll } from '../../shell/PageScroll';
 import { Button, SectionTitle } from '../../components/ui';
 import { CompDetailHero, CompDetailUnits, PositioningSection, TraitChip } from '../../components/data';
+import {
+  ArtifactsSection,
+  AugmentsSection,
+  CoreComponentsSection,
+  EmblemsSection,
+  ItemPrioritySection,
+  SituationalSection,
+  TimelineSection,
+  VariantsSection,
+} from './detailSections';
 
 export interface CompDetailViewProps {
   scrollRef: Ref<HTMLDivElement>;
@@ -23,6 +33,7 @@ export interface CompDetailViewProps {
   onToggleFavorite: (comp: Comp) => void;
   onToggleCompare: (comp: Comp) => void;
   onRetryDetail: () => void;
+  onSimulate?: () => void;
 }
 
 export function CompDetailView({
@@ -39,6 +50,7 @@ export function CompDetailView({
   onToggleFavorite,
   onToggleCompare,
   onRetryDetail,
+  onSimulate,
 }: CompDetailViewProps) {
   const currentComp = comp ?? response?.comp ?? null;
   const positioning = loading ? null : (response?.positioning ?? null);
@@ -60,13 +72,13 @@ export function CompDetailView({
       <div className="comp-detail" data-comp-id={id}>
         <div className="detail-topbar">
           <Button
-            variant="ghost"
             size="sm"
             className="detail-back"
             data-detail-action="back"
+            title="返回阵容列表"
             onClick={onBack}
           >
-            ← 返回阵容列表
+            返回阵容列表
           </Button>
           <div className="detail-actions">
             <Button
@@ -92,6 +104,19 @@ export function CompDetailView({
             >
               {compareLabel}
             </Button>
+            {onSimulate ? (
+              <Button
+                type="button"
+                size="sm"
+                className="detail-btn sim-btn"
+                title="将当前阵容带入模拟页"
+                aria-label="带入模拟"
+                data-detail-action="simulate"
+                onClick={onSimulate}
+              >
+                带入模拟
+              </Button>
+            ) : null}
           </div>
         </div>
         <CompDetailHero comp={currentComp} />
@@ -119,6 +144,14 @@ export function CompDetailView({
           error={errorText}
           onRetry={errorText ? onRetryDetail : undefined}
         />
+        <VariantsSection variants={response?.variants} />
+        <SituationalSection units={response?.situationalUnits} />
+        <EmblemsSection emblems={response?.emblems} />
+        <CoreComponentsSection components={response?.coreComponents} />
+        <ArtifactsSection artifacts={response?.artifacts} />
+        <TimelineSection timeline={response?.timeline} />
+        <ItemPrioritySection itemPriority={response?.itemPriority} />
+        <AugmentsSection recommendedAugments={response?.recommendedAugments} />
       </div>
     );
   }

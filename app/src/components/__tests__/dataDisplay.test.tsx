@@ -18,6 +18,12 @@ describe('TierBadge', () => {
     expect(badge).toHaveAttribute('title', 'Tier S');
     expect(badge).toHaveTextContent('S');
 
+    rerender(<TierBadge tier="op" />);
+    const op = container.querySelector('.tier-badge');
+    expect(op).toHaveClass('tier-badge', 'tier-op');
+    expect(op).toHaveAttribute('title', 'Tier OP');
+    expect(op).toHaveTextContent('OP');
+
     rerender(<TierBadge tier="X" />);
     const unknown = container.querySelector('.tier-badge');
     expect(unknown).toHaveClass('tier-badge', 'tier-none');
@@ -209,21 +215,20 @@ describe('PageOverview', () => {
 });
 
 describe('CompTags', () => {
-  it('费用 / 等级 / 运营 / #rank 标签与 title', () => {
+  it('费用 / 等级 / 运营标签与 title（不显示综合排名）', () => {
     const { container, rerender } = render(
-      <CompTags comp={{ cost: 24.4, level: 9, isReroll: false, rank: 3 }} />,
+      <CompTags comp={{ cost: 24.4, level: 9, isReroll: false }} />,
     );
     const tags = Array.from(container.querySelectorAll('.tag'));
-    expect(tags.map((el) => el.textContent)).toEqual(['费用 24', '等级 9', '运营', '#3']);
+    expect(tags.map((el) => el.textContent)).toEqual(['费用 24', '等级 9', '运营']);
     expect(tags[0]).toHaveClass('tag-cost');
     expect(tags[0]).toHaveAttribute('title', '阵容总费用');
     expect(tags[1]).toHaveClass('tag-level');
     expect(tags[2]).toHaveClass('tag-standard');
     expect(tags[2]).toHaveAttribute('title', '常规运营阵容');
-    expect(tags[3]).toHaveClass('tag-rank');
-    expect(tags[3]).toHaveAttribute('title', 'op.gg 综合排名');
+    expect(container.querySelector('.tag-rank')).toBeNull();
 
-    rerender(<CompTags comp={{ cost: 12, level: null, isReroll: true, rank: 2 }} showRank={false} />);
+    rerender(<CompTags comp={{ cost: 12, level: null, isReroll: true }} />);
     const next = Array.from(container.querySelectorAll('.tag'));
     expect(next.map((el) => el.textContent)).toEqual(['费用 12', '等级 —', '重抽']);
     expect(next[2]).toHaveClass('tag-reroll');
@@ -231,8 +236,8 @@ describe('CompTags', () => {
     expect(container.querySelector('.tag-rank')).toBeNull();
   });
 
-  it('rank 非正数/缺失不显示排名标签', () => {
-    const { container } = render(<CompTags comp={{ cost: 0, level: undefined, rank: 0 }} />);
+  it('缺失字段时仍渲染基础标签', () => {
+    const { container } = render(<CompTags comp={{ cost: 0, level: undefined }} />);
     expect(Array.from(container.querySelectorAll('.tag')).map((el) => el.textContent)).toEqual(['费用 0', '等级 —', '运营']);
   });
 });

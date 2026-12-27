@@ -42,7 +42,18 @@
   outline-offset: 1px;
 }
 
-/* Tier 左侧色边（JS 使用 util.tierKey 输出大写 S/A/B/C/D；同时兼容小写与 none） */
+/* Tier 左侧色边（JS 使用 lib/tier.ts tierKey 输出大写 OP/S/A/B/C/D；同时兼容小写与 none） */
+.tier-edge-op,
+.tier-edge-OP,
+.comp-card.tier-edge-op,
+.comp-card.tier-edge-OP,
+.fit-comp-card.tier-edge-op,
+.fit-comp-card.tier-edge-OP,
+.rec-match-card.tier-edge-op,
+.rec-match-card.tier-edge-OP {
+  border-left-color: var(--tier-op);
+}
+
 .tier-edge-s,
 .tier-edge-S,
 .comp-card.tier-edge-s,

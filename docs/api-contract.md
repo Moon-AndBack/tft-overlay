@@ -86,10 +86,12 @@ interface CacheInfo {
 | `region` | `"global"` | 所有带 `region` 的命令 | 原样传给 op.gg 的地区代码（小写） |
 | `tier` | `"PLATINUM+"` | `opgg_comps`、`opgg_comp_detail`、`opgg_champion_detail` | op.gg 段位代码；拼接到 URL 查询串时必须把 `+` 编码为 `%2B`（`reqwest` 的 `.query()` / `URLSearchParams` 会自动处理） |
 | `window` | `"72"` | `opgg_comps`、`opgg_comp_detail` | 时间窗口字符串，原样传给 op.gg |
+| `version` | 最新补丁（不传） | `opgg_comps`、`opgg_comp_detail`、`opgg_read_cache` | 可选补丁筛选：传 `meta.patches[].version`（如 `set19-v54`）；不传 = 最新补丁 |
+| `runId` | 最新补丁（不传） | `opgg_comps`、`opgg_comp_detail`、`opgg_read_cache` | 可选补丁筛选：传 `meta.patches[].runId`（如 `20261219T172346Z`），与 `version` 配对使用 |
 | `deckId` | 必填 | `opgg_comp_detail` | 传 `opgg_comps` 返回的 `Comp.id` |
 | `championKey` | 必填 | `opgg_champion_detail` | 传 `opgg_champions` 返回的 `Champion.key` |
 
-`region`/`tier`/`window` 为空串或仅空白时按未传处理，使用默认值；非空值 trim 后原样下传，并由后端在 `meta` 中回显解析后的值。
+`region`/`tier`/`window` 为空串或仅空白时按未传处理，使用默认值；非空值 trim 后原样下传，并由后端在 `meta` 中回显解析后的值。`version`/`runId` 为空串或仅空白时同样按未传处理（最新补丁）。
 
 ---
 
@@ -97,8 +99,8 @@ interface CacheInfo {
 
 | 命令 | JS 调用参数 | 成功返回（顶层字段） | 实现位置 |
 | --- | --- | --- | --- |
-| `opgg_comps` | `{ region?, tier?, window? }` | `{ comps, meta, cache }` | `opgg.rs` stub |
-| `opgg_comp_detail` | `{ deckId, region?, tier?, window? }` | `{ comp, positioning, meta, cache }` | `opgg.rs` stub |
+| `opgg_comps` | `{ region?, tier?, window?, version?, runId? }` | `{ comps, meta, cache }` | `opgg.rs` stub |
+| `opgg_comp_detail` | `{ deckId, region?, tier?, window?, version?, runId? }` | `{ comp, positioning, meta, cache }` | `opgg.rs` stub |
 | `opgg_champions` | `{ region? }` | `{ champions, meta, cache }` | `opgg.rs` stub |
 | `opgg_champion_detail` | `{ championKey, region?, tier? }` | `{ champion, stats, builds, singleItems, meta, cache }` | `opgg.rs` stub |
 | `opgg_augments` | 无 | `{ augments, meta, cache }` | `opgg.rs` stub |
@@ -112,6 +114,8 @@ interface CacheInfo {
 ```js
 await invoke('opgg_comps', { region: 'global', tier: 'PLATINUM+', window: '72' });
 await invoke('opgg_comp_detail', { deckId: comp.id, region: 'global', tier: 'PLATINUM+', window: '72' });
+// 可选：切换到历史补丁（version/runId 来自 meta.patches[]）
+await invoke('opgg_comps', { region: 'global', tier: 'PLATINUM+', window: '72', version: 'set19-v54', runId: '20261219T172346Z' });
 await invoke('opgg_champions', { region: 'global' });
 await invoke('opgg_champion_detail', { championKey: champion.key, region: 'global', tier: 'PLATINUM+' });
 await invoke('opgg_augments');
@@ -155,8 +159,9 @@ interface ChampionMeta {
 
 ### 3.2 `opgg_comps` —— 阵容排行列表
 
-**调用**：`invoke('opgg_comps', { region?, tier?, window? })`（三个参数都可省略）
-默认值：`region = "global"`、`tier = "PLATINUM+"`、`window = "72"`。
+**调用**：`invoke('opgg_comps', { region?, tier?, window?, version?, runId? })`（参数都可省略）
+默认值：`region = "global"`、`tier = "PLATINUM+"`、`window = "72"`；`version`/`runId` 缺省 = 最新补丁。
+传 `version`/`runId` 时后端会在 URL 追加 `version=<v>&runId=<r>` 并切换到对应补丁的数据与缓存。
 
 **返回**：
 
@@ -177,6 +182,14 @@ interface CompsMeta {
   window: string;                 // 解析后的 window
   gameCount: number | null;       // 样本对局总数；源数据缺失则 null
   newPatchAnalyzing: boolean;     // 新补丁是否仍在分析中；缺失按 false
+  patches: PatchOption[];         // 可选补丁列表；源 metadata 缺失时 []（不省略字段）
+}
+
+interface PatchOption {
+  patch: string | null;    // 补丁号，如 "19.2b"
+  version: string | null;  // artifactVersion，如 "set19-v54"；请求时作为 version 参数
+  runId: string | null;    // 数据快照 id，如 "20261219T172346Z"；请求时作为 runId 参数
+  active: boolean;         // 是否为当前激活补丁（按 metadata.active 的 artifactVersion+runId，缺失时按 currentPatch）
 }
 
 interface Comp {
@@ -239,10 +252,11 @@ interface Trait {
 
 ### 3.3 `opgg_comp_detail` —— 阵容详情与站位
 
-**调用**：`invoke('opgg_comp_detail', { deckId, region?, tier?, window? })`
+**调用**：`invoke('opgg_comp_detail', { deckId, region?, tier?, window?, version?, runId? })`
 
 - `deckId`：必填非空字符串，传 `opgg_comps` 返回的 `Comp.id`（空串返回 `Err`）。
-- 默认值：`region = "global"`、`tier = "PLATINUM+"`、`window = "72"`。
+- 默认值：`region = "global"`、`tier = "PLATINUM+"`、`window = "72"`；`version`/`runId` 缺省 = 最新补丁。
+- `version`/`runId` 应与列表请求保持一致，才能命中同一补丁的详情缓存。
 
 **返回**：
 
@@ -252,6 +266,15 @@ interface CompDetailResponse {
   positioning: Positioning;
   meta: CompsMeta;          // 结构同 3.2 的 CompsMeta（回显解析后的 region/tier/window）
   cache: CacheInfo;
+  // v1.5 追加（均可选；缺失时后端默认空值，前端需容错）
+  variants?: CompVariant[];                 // 缺省 []
+  situationalUnits?: CompSituationalUnit[]; // 缺省 []
+  coreComponents?: CompCoreComponent[];     // 缺省 []
+  artifacts?: CompArtifact[];               // 缺省 []
+  timeline?: CompTimeline;                  // 缺省 { available: false, levels: [] }
+  itemPriority?: CompItemPriority[];        // 缺省 []
+  emblems?: CompEmblem[];                   // 缺省 []
+  recommendedAugments?: CompRecommendedAugments; // 缺省 { silver: [], gold: [], prismatic: [] }
 }
 
 interface Positioning {
@@ -267,6 +290,104 @@ interface PositioningUnit {
   cell: number;          // 棋盘格编号，整数 0..27，行优先：row = Math.floor(cell / 7)（0..3，自上而下），col = cell % 7（0..6，自左向右）
   concentration: number; // 站位集中度，0..1 小数（源 concentration）
   sampleN: number;       // 该格站位样本数（源 sampleN）
+}
+```
+
+v1.5 扩展字段类型（均为可选字段/缺省为空，复用既有 `ItemRef` / `Unit`）：
+
+```ts
+interface CompVariant {
+  id: string;
+  sourceKind: string;
+  teamCode?: string;
+  units: Unit[];            // 复用详情 unit 结构
+  share?: number;
+  count?: number;
+  avgPlacement?: number;
+  role?: string;
+  label?: string;
+  level?: number;
+  addedUnits?: Unit[];
+  removedUnits?: Unit[];
+  stage?: string;
+}
+
+interface CompSituationalUnit {
+  unit: Unit;
+  share?: number;
+  count?: number;
+  avgPlacement?: number;
+}
+
+interface CompCoreComponent {
+  item: ItemRef;
+  copies: number;
+}
+
+interface CompArtifact {
+  item: ItemRef;
+  unit?: Unit;
+  holdRate?: number;
+  count?: number;
+  avgPlacement?: number;
+  necessity?: number;
+  delta?: number;
+  deckCount?: number;
+}
+
+interface CompTimeline {
+  available: boolean;
+  reason?: string;
+  count?: number;
+  levels: Array<{
+    level: number;
+    stage?: string;
+    count?: number;
+    averageRolls?: number;
+    roundWinRate?: number;
+    units: Array<{ unit: Unit; appearanceRate?: number }>;
+  }>;
+}
+
+interface CompItemPriority {
+  unit: Unit;
+  priority?: number | null;
+  dependency?: unknown;
+  count?: number;
+  core?: CompItemPick[];
+  important?: CompItemPick[];
+  optional?: CompItemPick[];
+  artifact?: CompItemPick[];
+  radiant?: CompItemPick[];
+}
+
+interface CompItemPick {    // item pick 各字段均可选
+  item?: ItemRef;
+  itemCategory?: string;
+  delta?: number;
+  deltaText?: string;
+  holdRate?: number;
+  count?: number;
+  avgPlacement?: number;
+  estimate?: number;
+  holdText?: string;
+  scoreKind?: string;
+  scoreValue?: number;
+}
+
+interface CompEmblem {
+  items: ItemRef[];
+  share?: number;
+  count?: number;
+  avgPlacement?: number;
+  delta?: number;
+  wearerStats?: unknown;
+}
+
+interface CompRecommendedAugments {
+  silver: unknown[];   // best-effort，可能为空
+  gold: unknown[];
+  prismatic: unknown[];
 }
 ```
 
@@ -593,8 +714,8 @@ RSC: 1
 
 | 模块 | 方法与路径 | 查询参数 | 实测备注 |
 | --- | --- | --- | --- |
-| 阵容列表 | `GET https://op.gg/zh-cn/tft/meta-trends/comps` | `region=global&tier=PLATINUM%2B&window=72` | payload 含 `generation{artifactVersion,runId,set,patch}`、`champions`/`traits`/`items` 元数据表、`comps[]`；`stats` 为 0..1 比率；`integratedTier{tier,rank}`；`gameCount`、`newPatchAnalyzing` |
-| 阵容详情 | `GET https://op.gg/zh-cn/tft/meta-trends/comps` | 在列表参数基础上加 `deckId=<Comp.id>` | 实测 `deckId=<comp.id>` 与 `deckId=<labDeckId>` 均可返回详情；契约统一使用 `Comp.id`；多出站位样本（`cell`、`concentration`、`sampleN`） |
+| 阵容列表 | `GET https://op.gg/zh-cn/tft/meta-trends/comps` | `region=global&tier=PLATINUM%2B&window=72`；历史补丁再追加 `version=set19-v54&runId=20261219T172346Z` | payload 含 `generation{artifactVersion,runId,set,patch}`、`champions`/`traits`/`items` 元数据表、`comps[]`；`stats` 为 0..1 比率；`integratedTier{tier,rank}`；`gameCount`、`newPatchAnalyzing`；`metadata.currentPatch/active/archives` 提供补丁筛选选项 |
+| 阵容详情 | `GET https://op.gg/zh-cn/tft/meta-trends/comps` | 在列表参数基础上加 `deckId=<Comp.id>`（含可选的 `version`/`runId`） | 实测 `deckId=<comp.id>` 与 `deckId=<labDeckId>` 均可返回详情；契约统一使用 `Comp.id`；多出站位样本（`cell`、`concentration`、`sampleN`） |
 | 英雄列表 | `GET https://op.gg/zh-cn/tft/meta-trends/champion` | `region=global` | `context.version`（如 `19.1c`）；`metadata.champions[]`（key/name/cost/imageUrl/tileImageUrl/role/traits/ability）；`data.champions[]` 含 `totalCount/winCount/top4Count/avgPlacement/winRate/top4Rate` |
 | 英雄详情 | `GET https://op.gg/zh-cn/tft/meta-trends/champion/{key}` | `region=global&tier=PLATINUM%2B` | `{key}` 用英雄 key（如 `DA_19_Ahri`，做路径编码）；含 `championStats`、装备组合排行等；源字段 `itemCount` 是组合样本对局数，不是装备件数 |
 | 强化符文 | `GET https://op.gg/zh-cn/tft/meta-trends/augments` | 无 | `metadata.augments[]`（key/name/description/imageUrl/tier）+ `augments[]`（key/opTier）；`opTier` 观测值 `OP/S/A/B/C` |
@@ -620,8 +741,8 @@ RSC: 1
 
 | 模块 | 版本字段（来源） | 缓存键示例（`:` 分隔） |
 | --- | --- | --- |
-| 阵容列表 `opgg_comps` | `generation.artifactVersion` + `generation.runId` | `comps:set19-v48:20261216T201110Z:global:PLATINUM+:72` |
-| 阵容详情 `opgg_comp_detail` | 同上 + `deckId` | `comp-detail:set19-v48:20261216T201110Z:c3466...:global:PLATINUM+:72` |
+| 阵容列表 `opgg_comps` | 查询参数 `version` / `runId`（可选补丁筛选；缺省用 `-` 占位） | `comps:global:PLATINUM+:72:-:-`（最新补丁）、`comps:global:PLATINUM+:72:set19-v54:20261219T172346Z`（历史补丁） |
+| 阵容详情 `opgg_comp_detail` | 同上 + `deckId` | `comp-detail:global:PLATINUM+:72:c3466...:-:-` |
 | 英雄列表 `opgg_champions` | `context.version` | `champions:19.1c:global` |
 | 英雄详情 `opgg_champion_detail` | `context.version` + key + tier | `champion-detail:19.1c:DA_19_Ahri:global:PLATINUM+` |
 | 强化符文 `opgg_augments` | `context.version` | `augments:19.1c` |
@@ -1002,3 +1123,60 @@ interface ItemDetailResponse {
 **变更记录**：
 
 - 2026-12-18：新增 v1.4 追加小节——新增 `opgg_item_detail` 命令（来源 URL、参数默认、v1.4 返回结构与归一化、`item-detail:{itemKey}:{region}:{tier}` 缓存、404/非 ready 行为、fixture 实测）；记录旧 `opgg_item_champions`（MCP）保留但新 UI 两类适配英雄数据源统一改为 `opgg_item_detail`；全部为向后兼容追加，不改动旧条文、旧命令、旧缓存键与缓存结构。
+
+---
+
+## v1.5 追加变更（2026-12-18）：阵容详情扩展字段（variants / situational / timeline / itemPriority 等）
+
+> 本节为 v1 冻结后**向后兼容追加**的变更，不修改既有命令、既有字段与缓存键，旧条文保持原样。后端 `opgg_comp_detail` 在原有 `{comp, positioning, meta, cache}` 基础上新增可选字段（缺失为空默认）。前端类型见 `app/src/types/comp.ts`（`CompDetailResponse` 及新增接口）。
+
+### 1. `opgg_comp_detail` 返回追加字段（均可选）
+
+- `variants?: CompVariant[]`：变体阵容，缺省 `[]`。元素 `{ id, sourceKind, teamCode?, units, share?, count?, avgPlacement?, role?, label?, level?, addedUnits?, removedUnits?, stage? }`，`units/addedUnits/removedUnits` 复用 `Unit` 结构。
+- `situationalUnits?: CompSituationalUnit[]`：情境/灵活单位，缺省 `[]`。元素 `{ unit, share?, count?, avgPlacement? }`。
+- `coreComponents?: CompCoreComponent[]`：核心散件，缺省 `[]`。元素 `{ item, copies }`（`item` 复用 `ItemRef`）。
+- `artifacts?: CompArtifact[]`：神器优先，缺省 `[]`。元素 `{ item, unit?, holdRate?, count?, avgPlacement?, necessity?, delta?, deckCount? }`。
+- `timeline?: CompTimeline`：升级时间线，缺省 `{ available: false, levels: [] }`。结构 `{ available, reason?, count?, levels: [{ level, stage?, count?, averageRolls?, roundWinRate?, units: [{ unit, appearanceRate? }] }] }`。
+- `itemPriority?: CompItemPriority[]`：装备优先级，缺省 `[]`。元素 `{ unit, priority?, dependency?, count?, core[], important[], optional[], artifact[], radiant[] }`；每个 item pick 字段均可选（`item/itemCategory/delta/deltaText/holdRate/count/avgPlacement/estimate/holdText/scoreKind/scoreValue`）。
+- `emblems?: CompEmblem[]`：纹章推荐，缺省 `[]`。元素 `{ items, share?, count?, avgPlacement?, delta?, wearerStats? }`（`items` 为 `ItemRef[]`）。
+- `recommendedAugments?: CompRecommendedAugments`：推荐强化（best-effort），缺省 `{ silver: [], gold: [], prismatic: [] }`。
+
+### 2. 兼容性
+
+- 仅追加可选字段；既有 `comp/positioning/meta/cache` 的结构与语义不变。
+- 旧缓存/旧前端消费方缺少新字段时按缺省空值容错（不报错）；前端类型将新增字段标为可选。
+
+**变更记录**：
+
+- 2026-12-18：新增 v1.5 追加小节——记录 `opgg_comp_detail` 返回的 8 个可选扩展字段（variants/situationalUnits/coreComponents/artifacts/timeline/itemPriority/emblems/recommendedAugments）的结构、可选性与缺省空值；全部为向后兼容追加，不改动旧条文、旧命令、旧字段与缓存结构。
+
+---
+
+## v1.6 追加变更（2026-12-22）：阵容列表补丁版本筛选（version / runId）
+
+> 本节为 v1 冻结后**向后兼容追加**的变更：`opgg_comps`、`opgg_comp_detail`、`opgg_read_cache` 新增可选参数 `version` / `runId`，用于切换 op.gg 阵容列表的历史补丁。不传时行为与旧版完全一致（最新补丁），旧命令名、既有字段保持不变。
+
+### 1. 参数
+
+- `version?: string`、`runId?: string`：来自 `meta.patches[].version` / `meta.patches[].runId`；空串或仅空白按未传处理。
+- 非空时 URL 查询串追加 `("version", v), ("runId", r)`（`reqwest` 自动编码）；缺省不追加。
+- 前端调用示例：`invoke('opgg_comps', { region, tier, window, version: p.version, runId: p.runId })`；详情与只读缓存传入同一组参数。
+
+### 2. 缓存键
+
+- 阵容列表：`comps:{region}:{tier}:{window}:{version|-}:{runId|-}`。
+- 阵容详情：`comp-detail:{region}:{tier}:{window}:{deckId}:{version|-}:{runId|-}`。
+- `version` / `runId` 缺失时用 `-` 占位，因此“最新补丁”键为 `comps:global:PLATINUM+:72:-:-`。
+- 旧键（无补丁后缀，如 `comps:global:PLATINUM+:72`）视为无效数据：新命令不会读取；下一次成功抓取时由现有清理逻辑删除（`comps` 模块清理会删除同模块其它键；`comp-detail` 旧键以 `:deckId` 结尾，仍可被同 deck 清理匹配删除）。
+
+### 3. `CompsMeta.patches`
+
+- 来源：`metadata.active`（当前补丁）、`metadata.archives[]`（历史补丁）、`metadata.currentPatch`（active 身份缺失时的兜底标记）。
+- 元素结构：`{ patch: string | null, version: string | null, runId: string | null, active: boolean }`；`version` 取自 `artifactVersion`。
+- `active` 条目排在最前，`archives` 按源顺序跟随；完全相同的 `(patch, version, runId)` 去重；非对象或三个字段全缺失的条目跳过。
+- `metadata` 缺失/非对象时输出 `[]`（字段始终存在，前端可安全遍历）。
+- `opgg_comp_detail` 的 `meta` 同样包含 `patches`。
+
+**变更记录**：
+
+- 2026-12-22：新增 v1.6 追加小节——记录 `opgg_comps` / `opgg_comp_detail` / `opgg_read_cache` 的可选 `version`/`runId` 参数、补丁缓存键格式与 `CompsMeta.patches` 结构；缺省参数行为不变，属向后兼容追加。

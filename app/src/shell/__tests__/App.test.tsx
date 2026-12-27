@@ -417,8 +417,9 @@ describe('App 集成：真实页面与壳', () => {
         verify: async () => {
           const page = container.querySelector('#page-root .page.favorites-page');
           expect(page).not.toBeNull();
-          expect(screen.getByText('我的收藏')).toBeInTheDocument();
-          expect(screen.getByText('阵容对比')).toBeInTheDocument();
+          expect(screen.getByText('大数据收藏')).toBeInTheDocument();
+          expect(screen.getByText('我的创建')).toBeInTheDocument();
+          expect(screen.getByRole('button', { name: '阵容对比' })).toBeInTheDocument();
           await waitFor(() =>
             expect(page?.querySelector('.fav-list-summary')).toHaveTextContent('共 1 个收藏'),
           );

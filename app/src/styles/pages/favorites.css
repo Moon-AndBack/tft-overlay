@@ -32,6 +32,10 @@
 }
 
 .fav-list-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   padding: 0 2px;
   font-size: 10.5px;
   line-height: 1.5;
@@ -57,9 +61,40 @@
   line-height: 1.4;
 }
 
+.fav-card .comp-card-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
 .fav-card .comp-card-actions .btn-xs {
   min-height: 28px;
   padding: 5px 9px;
+}
+
+.fav-plan-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px;
+}
+
+.fav-plan-main {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.fav-plan-name {
+  margin: 0;
+}
+
+.fav-plan-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
 .fav-detail-page {
@@ -449,3 +484,8 @@
     rgba(255, 255, 255, 0.035),
     rgba(18, 18, 20, 0.05);
 }
+
+/* 方案编辑（嵌入模拟器） */
+.favorites-page .fav-top-edit { align-items: center; gap: 10px; }
+.favorites-page .fav-top-edit-title { font-size: 15px; font-weight: 600; color: var(--text); }
+.favorites-page .sim-embedded { display: flex; flex-direction: column; gap: 12px; }

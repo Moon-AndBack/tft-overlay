@@ -22,13 +22,6 @@
   gap: 6px;
 }
 
-.detail-back {
-  color: var(--text-2);
-}
-
-.detail-back:hover {
-  color: #ffffff;
-}
 
 .detail-actions {
   flex: 0 1 auto;

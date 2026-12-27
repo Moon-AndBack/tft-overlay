@@ -384,7 +384,7 @@ describe('排行视图：图鉴↔排行切换 / 刷新 / 错误与缓存', () =
     });
     expect(stats.items.length).toBe(10);
 
-    fireEvent.click(screen.getByRole('button', { name: '← 返回装备列表' }));
+    fireEvent.click(screen.getByRole('button', { name: '返回装备列表' }));
     await screen.findByRole('tab', { name: /成装/ });
     expect(screen.getByRole('tab', { name: /神器/ })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByLabelText('搜索装备')).toHaveValue('收集');

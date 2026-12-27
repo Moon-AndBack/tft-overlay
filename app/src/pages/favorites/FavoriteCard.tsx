@@ -55,6 +55,12 @@ export const FavoriteCard = memo(function FavoriteCard({
     onRemove(id);
   };
 
+  const handleView = (event: MouseEvent<HTMLButtonElement>): void => {
+    event.preventDefault();
+    event.stopPropagation();
+    onOpen(entry);
+  };
+
   return (
     <article
       className={`comp-card fav-card tier-edge-${tierK || 'none'}`}
@@ -77,6 +83,9 @@ export const FavoriteCard = memo(function FavoriteCard({
           </div>
         </div>
         <div className="comp-card-actions">
+          <Button variant="ghost" size="xs" title="查看阵容详情" onClick={handleView}>
+            查看
+          </Button>
           <Button variant="danger-ghost" size="xs" title="移除该收藏" disabled={busy} onClick={handleRemove}>
             移除
           </Button>

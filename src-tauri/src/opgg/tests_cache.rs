@@ -290,7 +290,7 @@ async fn item_detail_cache_fallback_is_scoped_by_key_region_and_tier() {
 }
 #[tokio::test]
 async fn commands_reject_empty_ids_without_network() {
-    let err = opgg_comp_detail("   ".to_string(), None, None, None)
+    let err = opgg_comp_detail("   ".to_string(), None, None, None, None, None)
         .await
         .unwrap_err();
     assert!(err.contains("deckId"), "unexpected: {err}");

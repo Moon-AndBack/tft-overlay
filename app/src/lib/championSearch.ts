@@ -3,7 +3,7 @@
  */
 import { asArray, asNumber, asText } from './format';
 
-/** 五费+ 筛选 token（匹配 cost > 5，即 6 费及以上，不含 5 费）。 */
+/** 5费+ 筛选 token（匹配 cost > 5，即 6 费及以上，不含 5 费）。 */
 export const COST_FIVE_PLUS = '5+';
 
 /** 费用筛选选项。 */
@@ -116,12 +116,12 @@ export function costTokenSelected(costs: unknown, token: unknown): boolean {
   return asArray<unknown>(costs).some((value) => normalizeCostToken(value) === target);
 }
 
-/** 费用筛选文案，如 [1, '5+'] → '1 费 / 五费+'。 */
+/** 费用筛选文案，如 [1, '5+'] → '1 费 / 5费+'。 */
 export function costFilterText(costs: unknown): string {
   return asArray<unknown>(costs)
     .map((value) => {
       const token = normalizeCostToken(value);
-      if (token === COST_FIVE_PLUS) return '五费+';
+      if (token === COST_FIVE_PLUS) return '5费+';
       return token === null ? '' : `${token} 费`;
     })
     .filter(Boolean)

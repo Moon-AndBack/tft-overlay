@@ -49,6 +49,36 @@ describe('FiltersProvider', () => {
     expect(result.current.filters).toEqual({ region: 'na', tier: 'CHALLENGER', window: '72' });
   });
 
+  it('setFilters 合并历史补丁 version / runId，空值回退最新补丁', () => {
+    const { result } = renderHook(() => useFilters(), { wrapper });
+    act(() => {
+      result.current.setFilters({ version: '19.2', runId: 'run-1' });
+    });
+    expect(result.current.filters).toEqual({
+      region: 'global',
+      tier: 'EMERALD+',
+      window: '72',
+      version: '19.2',
+      runId: 'run-1',
+    });
+
+    act(() => {
+      result.current.setFilters({ region: 'kr' });
+    });
+    expect(result.current.filters).toEqual({
+      region: 'kr',
+      tier: 'EMERALD+',
+      window: '72',
+      version: '19.2',
+      runId: 'run-1',
+    });
+
+    act(() => {
+      result.current.setFilters({ version: '', runId: '' });
+    });
+    expect(result.current.filters).toEqual({ region: 'kr', tier: 'EMERALD+', window: '72' });
+  });
+
   it('useFiltersSnapshot 仅在挂载时取一次快照', () => {
     const { result } = renderHook(
       () => ({ filters: useFilters(), snapshot: useFiltersSnapshot() }),

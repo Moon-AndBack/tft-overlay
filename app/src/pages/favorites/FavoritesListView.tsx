@@ -1,3 +1,6 @@
+/**
+ * 收藏页-大数据收藏列表：loading / error / empty / 摘要 + 卡片。
+ */
 import type { FavoriteEntry } from '../../types';
 import { asText } from '../../lib/format';
 import { Button } from '../../components/ui/Button';
@@ -13,11 +16,11 @@ export interface FavoritesListViewProps {
   dataRevision: number;
   onRetry: () => void;
   onGoComps: () => void;
+  onCompare: () => void;
   onOpen: (entry: FavoriteEntry) => void;
   onRemove: (id: string) => void;
 }
 
-/** 我的收藏列表：loading / error 重试 / 空态（去阵容页）/ 摘要 + 收藏卡列表。 */
 export function FavoritesListView({
   entries,
   loading,
@@ -26,6 +29,7 @@ export function FavoritesListView({
   dataRevision,
   onRetry,
   onGoComps,
+  onCompare,
   onOpen,
   onRemove,
 }: FavoritesListViewProps) {
@@ -72,8 +76,13 @@ export function FavoritesListView({
 
   return (
     <div className="fav-body">
-      <div className="fav-list-summary muted">
-        共 <strong>{entries.length}</strong> 个收藏 · 点击卡片查看详情
+      <div className="fav-list-summary">
+        <span className="muted">
+          共 <strong>{entries.length}</strong> 个收藏 · 点击卡片或“查看”打开详情
+        </span>
+        <Button variant="ghost" size="xs" className="fav-compare-entry" onClick={onCompare}>
+          阵容对比
+        </Button>
       </div>
       <div className="fav-list">
         {entries.map((entry, index) => {

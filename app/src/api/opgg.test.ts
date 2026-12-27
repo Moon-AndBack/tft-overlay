@@ -28,11 +28,27 @@ afterEach(() => {
 });
 
 describe('opgg api', () => {
-  it('comps 只传非空可选参数（trim 后）', async () => {
+  it('comps 只传非空可选参数（trim 后），含历史补丁 version / runId', async () => {
     await comps();
     expect(invokeMock).toHaveBeenLastCalledWith('opgg_comps', {});
     await comps({ region: ' kr ', tier: '', window: '24' });
     expect(invokeMock).toHaveBeenLastCalledWith('opgg_comps', { region: 'kr', window: '24' });
+    await comps({
+      region: 'global',
+      tier: 'MASTER',
+      window: '48',
+      version: ' 19.2 ',
+      runId: ' 20261216T201110Z ',
+    });
+    expect(invokeMock).toHaveBeenLastCalledWith('opgg_comps', {
+      region: 'global',
+      tier: 'MASTER',
+      window: '48',
+      version: '19.2',
+      runId: '20261216T201110Z',
+    });
+    await comps({ version: '  ', runId: '' });
+    expect(invokeMock).toHaveBeenLastCalledWith('opgg_comps', {});
   });
 
   it('compDetail 要求 deckId 非空并透传参数', async () => {

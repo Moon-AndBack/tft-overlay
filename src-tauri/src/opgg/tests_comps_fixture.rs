@@ -25,6 +25,15 @@ fn comps_fixture_matches_contract_shape() {
     assert_eq!(meta["window"], json!("72"));
     assert!(meta["gameCount"].as_i64().unwrap() > 0);
     assert_eq!(meta["newPatchAnalyzing"], json!(false));
+    // 补丁筛选选项：active（19.2）在前，archives 按源顺序；active 标记以 metadata.active 的身份为准。
+    assert_eq!(
+        meta["patches"],
+        json!([
+            {"patch": "19.2", "version": "set19-v48", "runId": "20261216T211106Z", "active": true},
+            {"patch": "19.1c", "version": "set19-v47", "runId": "20261215T173834Z", "active": false},
+            {"patch": "19.1b", "version": "set19-v44", "runId": "20261209T021629Z", "active": false}
+        ])
+    );
 
     let comps = result["comps"].as_array().unwrap();
     assert_eq!(comps.len(), 46);
@@ -32,8 +41,10 @@ fn comps_fixture_matches_contract_shape() {
     let first = &comps[0];
     assert_eq!(first["id"], json!("c346665542db057e4dda38b7cf2f5843"));
     assert_eq!(first["name"], json!("编舞师 莫德凯撒/梅尔"));
-    assert_eq!(first["tier"], json!("S"));
+    // tier 完全使用 op.gg 数据：首条 stats.tier=OP（integratedTier 为 S），rank 保留 integratedTier.rank=2
+    assert_eq!(first["tier"], json!("OP"));
     assert_eq!(first["rank"], json!(2));
+    // stats 内源字段原样透传
     assert_eq!(first["stats"]["tier"], json!("OP"));
     assert_eq!(first["stats"]["count"], json!(7500));
     approx(&first["stats"]["winRate"], 0.1615);
@@ -191,13 +202,42 @@ fn comps_fixture_matches_contract_shape() {
     );
     assert_eq!(edm["levels"], json!([]));
 
-    // tier 分布 & 全部单位/装备索引均已展开
+    // tier 完全使用 op.gg 数据（stats.tier → integratedTier.tier → avgPlacement 兜底），
+    // rank 保留 integratedTier.rank；全部单位/装备索引均已展开
+    let raw_comps = payload["value"]["comps"]
+        .as_array()
+        .expect("源 comps 应为数组");
+    assert_eq!(raw_comps.len(), comps.len());
+    let valid_tiers = ["OP", "S", "A", "B", "C", "D"];
+    let normalized_tier = |value: Option<&Value>| {
+        value
+            .and_then(Value::as_str)
+            .map(|s| s.trim().to_ascii_uppercase())
+            .filter(|s| valid_tiers.contains(&s.as_str()))
+    };
     let mut tier_counts: BTreeMap<String, usize> = BTreeMap::new();
     let mut flex_non_empty = 0;
-    for comp in comps {
-        *tier_counts
-            .entry(comp["tier"].as_str().unwrap().to_string())
-            .or_insert(0) += 1;
+    for (raw, comp) in raw_comps.iter().zip(comps) {
+        let tier = comp["tier"].as_str().unwrap().to_string();
+        let expected = normalized_tier(raw["stats"].get("tier"))
+            .or_else(|| normalized_tier(raw["integratedTier"].get("tier")))
+            .unwrap_or_else(|| {
+                let avg = raw["stats"]["avgPlacement"].as_f64();
+                match avg {
+                    Some(v) if v.is_finite() && v <= 3.90 => "OP",
+                    Some(v) if v.is_finite() && v <= 4.20 => "S",
+                    Some(v) if v.is_finite() && v <= 4.35 => "A",
+                    Some(v) if v.is_finite() && v <= 4.50 => "B",
+                    Some(v) if v.is_finite() && v <= 4.70 => "C",
+                    Some(v) if v.is_finite() => "D",
+                    _ => "?",
+                }
+                .to_string()
+            });
+        assert_eq!(tier, expected, "tier should prefer op.gg data");
+        let expected_rank = raw["integratedTier"]["rank"].as_i64().unwrap_or(0);
+        assert_eq!(comp["rank"], json!(expected_rank));
+        *tier_counts.entry(tier).or_insert(0) += 1;
         for unit in comp["units"].as_array().unwrap() {
             assert!(!unit["key"].as_str().unwrap().is_empty());
             for item in unit["items"].as_array().unwrap() {
@@ -211,12 +251,12 @@ fn comps_fixture_matches_contract_shape() {
             assert!(!flex[0]["key"].as_str().unwrap().is_empty());
         }
     }
-    assert_eq!(tier_counts.get("S"), Some(&6));
-    assert_eq!(tier_counts.get("A"), Some(&12));
-    assert_eq!(tier_counts.get("B"), Some(&10));
-    assert_eq!(tier_counts.get("C"), Some(&6));
-    assert_eq!(tier_counts.get("D"), Some(&12));
-    assert_eq!(tier_counts.len(), 5);
+    // fixture 中每条阵容都带 op.gg 档位，分布与 stats.tier 一致（含 1 条 OP）
+    assert!(tier_counts.values().sum::<usize>() == comps.len());
+    assert_eq!(tier_counts.get("OP"), Some(&1));
+    assert!(tier_counts
+        .keys()
+        .all(|k| ["OP", "S", "A", "B", "C", "D", "?"].contains(&k.as_str())));
     assert!(flex_non_empty > 0);
 
     // requirementBadges：46 条全部输出数组；9 条非空（7 augment + 2 emblem），每项白名单 5 字段

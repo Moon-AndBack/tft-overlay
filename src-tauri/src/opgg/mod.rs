@@ -17,6 +17,7 @@ mod cache;
 mod champions;
 mod commands;
 mod comp_detail;
+mod comp_detail_extra;
 mod comps;
 mod extract;
 mod fetch;
@@ -24,6 +25,7 @@ mod flight;
 mod helpers;
 mod items;
 mod loaders;
+mod patches;
 
 pub use commands::*;
 
@@ -61,6 +63,8 @@ mod tests_common;
 #[cfg(test)]
 mod tests_comp_detail;
 #[cfg(test)]
+mod tests_comp_detail_extra;
+#[cfg(test)]
 mod tests_comps;
 #[cfg(test)]
 mod tests_comps_fixture;
@@ -72,5 +76,7 @@ mod tests_item_detail;
 mod tests_item_stats;
 #[cfg(test)]
 mod tests_live;
+#[cfg(test)]
+mod tests_patches;
 #[cfg(test)]
 mod tests_read_cache;

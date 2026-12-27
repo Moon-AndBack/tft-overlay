@@ -19,6 +19,10 @@ export interface CompsParams {
   region?: string;
   tier?: string;
   window?: string;
+  /** 历史补丁 op.gg version（最新补丁省略） */
+  version?: string;
+  /** 历史补丁快照 runId（最新补丁省略） */
+  runId?: string;
 }
 
 export interface CompDetailParams {
@@ -46,9 +50,12 @@ export interface ItemDetailParams {
   tier?: string;
 }
 
-/** 阵容排行列表：opgg_comps → { comps, meta, cache } */
+/** 阵容排行列表：opgg_comps → { comps, meta, cache }；version/runId 仅历史补丁时传。 */
 export function comps(params?: CompsParams): Promise<CompsResponse> {
-  return invoke<CompsResponse>('opgg_comps', pickDefined(params, ['region', 'tier', 'window']));
+  return invoke<CompsResponse>(
+    'opgg_comps',
+    pickDefined(params, ['region', 'tier', 'window', 'version', 'runId']),
+  );
 }
 
 /** 阵容详情与站位：opgg_comp_detail（deckId 必填）→ { comp, positioning, meta, cache } */

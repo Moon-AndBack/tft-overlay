@@ -101,6 +101,35 @@ describe('opggQueries 包装', () => {
     expect(third.result.current.data).toBe(resp2);
   });
 
+  it('useCompsQuery：历史补丁 version/runId 透传，且与最新补丁缓存隔离', async () => {
+    const latest = json<CompsResponse>({ comps: [], meta: {}, cache: CACHE });
+    const patched = json<CompsResponse>({ comps: [{ id: 'p' }], meta: {}, cache: CACHE });
+    compsMock.mockResolvedValueOnce(latest).mockResolvedValueOnce(patched);
+    const latestHook = renderHook(() => useCompsQuery(FILTERS), { wrapper });
+    await flush();
+    expect(dataCache.getComps(FILTERS)?.response).toBe(latest);
+    latestHook.unmount();
+
+    const PATCH_FILTERS: CompFilters = { ...FILTERS, version: '19.2', runId: 'run-1' };
+    const patchHook = renderHook(() => useCompsQuery(PATCH_FILTERS), { wrapper });
+    expect(compsMock).toHaveBeenLastCalledWith({
+      region: 'kr',
+      tier: 'MASTER',
+      window: '48',
+      version: '19.2',
+      runId: 'run-1',
+    });
+    await flush();
+    expect(patchHook.result.current.data).toBe(patched);
+    expect(dataCache.getComps(PATCH_FILTERS)?.response).toBe(patched);
+    patchHook.unmount();
+
+    compsMock.mockClear();
+    const again = renderHook(() => useCompsQuery(PATCH_FILTERS), { wrapper });
+    expect(compsMock).not.toHaveBeenCalled();
+    expect(again.result.current.data).toBe(patched);
+  });
+
   it('useCompsQuery 失败按前缀 toast；useCompDetailQuery 支持 null 停用与必填 deckId', async () => {
     compsMock.mockRejectedValueOnce('炸了');
     const compsHook = renderHook(() => useCompsQuery(FILTERS), { wrapper });

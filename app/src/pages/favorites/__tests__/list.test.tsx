@@ -73,10 +73,11 @@ describe('收藏列表：加载 / 错误 / 空态', () => {
     expect(screen.getByText('正在读取收藏…')).toBeInTheDocument();
     expect(container.querySelectorAll('.skeleton-card')).toHaveLength(2);
     const tabs = screen.getAllByRole('tab');
-    expect(tabs[0]).toHaveTextContent('我的收藏');
+    expect(tabs[0]).toHaveTextContent('大数据收藏');
     expect(tabs[0]).toHaveAttribute('aria-selected', 'true');
-    expect(tabs[1]).toHaveTextContent('阵容对比');
+    expect(tabs[1]).toHaveTextContent('我的创建');
     expect(tabs[1]).toHaveAttribute('aria-selected', 'false');
+    expect(screen.getByRole('button', { name: '+ 创建' })).toBeInTheDocument();
     expect(probes.shell?.status.loading).toBe(true);
 
     await act(async () => {
@@ -84,7 +85,8 @@ describe('收藏列表：加载 / 错误 / 空态', () => {
     });
     await flush();
 
-    expect(screen.getByText(/共/)).toHaveTextContent('共 2 个收藏 · 点击卡片查看详情');
+    expect(screen.getByText(/共/)).toHaveTextContent('共 2 个收藏 · 点击卡片或“查看”打开详情');
+    expect(screen.getByRole('button', { name: '阵容对比' })).toBeInTheDocument();
     expect(screen.getAllByRole('tab')[0].querySelector('.segment-count')).toHaveTextContent('2');
     expect(container.querySelectorAll('.fav-card')).toHaveLength(2);
 
@@ -95,7 +97,7 @@ describe('收藏列表：加载 / 错误 / 空态', () => {
     expect(cardA.querySelector('.tier-badge')).toHaveTextContent('S');
     expect(cardA.querySelector('.comp-name')).toHaveTextContent('阵容甲');
     const tags = Array.from(cardA.querySelectorAll('.comp-tags .tag')).map((el) => el.textContent);
-    expect(tags).toEqual(['费用 24', '等级 9', '运营', '#3']);
+    expect(tags).toEqual(['费用 24', '等级 9', '运营']);
     const savedText = '收藏于 ' + formatDateTime('2026-12-17T08:00:00.000Z');
     expect(cardA.querySelector('.fav-saved')).toHaveTextContent(savedText);
     expect(cardA.querySelector('.fav-saved')).toHaveAttribute('title', '2026-12-17T08:00:00.000Z');
@@ -225,14 +227,14 @@ describe('收藏列表：移除与已加载复用', () => {
     expect(scroller).not.toBeNull();
     scroller!.scrollTop = 140;
 
-    fireEvent.click(screen.getByRole('tab', { name: /阵容对比/ }));
+    fireEvent.click(screen.getByRole('button', { name: '阵容对比' }));
     await flush();
     expect(favoritesListMock).toHaveBeenCalledTimes(1);
     expect(scroller!.scrollTop).toBe(0);
-    expect(screen.getByRole('tab', { name: /阵容对比/ })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: /大数据收藏/ })).toHaveAttribute('aria-selected', 'true');
 
     scroller!.scrollTop = 80;
-    fireEvent.click(screen.getByRole('tab', { name: /我的收藏/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /大数据收藏/ }));
     await flush();
     expect(favoritesListMock).toHaveBeenCalledTimes(1);
     expect(scroller!.scrollTop).toBe(0);

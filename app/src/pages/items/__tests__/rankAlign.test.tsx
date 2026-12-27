@@ -258,7 +258,7 @@ describe('装备页段位下拉：默认 ALL / 10 档中文 / 数据接线', () 
     await waitFor(() =>
       expect(itemDetailMock).toHaveBeenCalledWith('F_IE', { region: 'global', tier: 'ALL' }),
     );
-    fireEvent.click(screen.getByRole('button', { name: '← 返回装备列表' }));
+    fireEvent.click(screen.getByRole('button', { name: '返回装备列表' }));
     await screen.findByText('合成速查');
 
     // 列表中切到 EMERALD（翡翠）后进入排行再进详情：详情带 EMERALD

@@ -51,8 +51,8 @@ export function FavoriteDetailView({
     <div className="comp-detail-host">
       <div className="comp-detail" data-comp-id={comp.id}>
         <div className="detail-topbar">
-          <Button variant="ghost" size="sm" className="detail-back" onClick={onBack}>
-            ← 返回收藏
+          <Button size="sm" className="detail-back" title="返回收藏" onClick={onBack}>
+            返回收藏
           </Button>
           <div className="detail-actions">
             <Button

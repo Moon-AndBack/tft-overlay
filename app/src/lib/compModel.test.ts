@@ -47,24 +47,26 @@ describe('compMatchesQuery 搜索匹配', () => {
 });
 
 describe('groupCompsByTier', () => {
-  it('按 S→A→B→C→D→未分级顺序分组，无有效 rank 时保持源顺序，空组不返回', () => {
+  it('按 OP→S→A→B→C→D→未分级顺序分组，无有效 rank 时保持源顺序，空组不返回', () => {
     const comps = [
       { id: 's1', tier: 'S' },
       { id: 'c1', tier: 'c' },
       { id: 'x1', tier: 'X' },
+      { id: 'op1', tier: 'op' },
       { id: 'a1', tier: 'a' },
       { id: 's2', tier: 'S' },
       { id: 'none1', tier: '' },
       null,
     ];
     const groups = groupCompsByTier(comps);
-    expect(groups.map((g) => g.key)).toEqual(['S', 'A', 'C', 'none']);
-    expect(groups.map((g) => g.label)).toEqual(['S 级', 'A 级', 'C 级', '未分级']);
-    expect(groups.map((g) => g.cls)).toEqual(['tier-s', 'tier-a', 'tier-c', 'tier-none']);
-    expect(groups[0].comps.map((c) => c.id)).toEqual(['s1', 's2']);
-    expect(groups[1].comps.map((c) => c.id)).toEqual(['a1']);
-    expect(groups[2].comps.map((c) => c.id)).toEqual(['c1']);
-    expect(groups[3].comps.map((c) => c.id)).toEqual(['x1', 'none1']);
+    expect(groups.map((g) => g.key)).toEqual(['OP', 'S', 'A', 'C', 'none']);
+    expect(groups.map((g) => g.label)).toEqual(['OP 级', 'S 级', 'A 级', 'C 级', '未分级']);
+    expect(groups.map((g) => g.cls)).toEqual(['tier-op', 'tier-s', 'tier-a', 'tier-c', 'tier-none']);
+    expect(groups[0].comps.map((c) => c.id)).toEqual(['op1']);
+    expect(groups[1].comps.map((c) => c.id)).toEqual(['s1', 's2']);
+    expect(groups[2].comps.map((c) => c.id)).toEqual(['a1']);
+    expect(groups[3].comps.map((c) => c.id)).toEqual(['c1']);
+    expect(groups[4].comps.map((c) => c.id)).toEqual(['x1', 'none1']);
   });
 
   it('组内按 rank 升序（有限正数优先）；rank<=0/缺失/非有限排最后并保持源顺序', () => {
@@ -107,16 +109,17 @@ describe('groupCompsByTier', () => {
     expect(ties[0].comps.map((c) => c.id)).toEqual(['t2', 't4', 't1', 't3']);
   });
 
-  it('全量顺序 S→A→B→C→D→none', () => {
+  it('全量顺序 OP→S→A→B→C→D→none', () => {
     const comps = [
       { tier: 'none' },
       { tier: 'D' },
       { tier: 'B' },
       { tier: 'S' },
+      { tier: 'OP' },
       { tier: 'C' },
       { tier: 'A' },
     ];
-    expect(groupCompsByTier(comps).map((g) => g.key)).toEqual(['S', 'A', 'B', 'C', 'D', 'none']);
+    expect(groupCompsByTier(comps).map((g) => g.key)).toEqual(['OP', 'S', 'A', 'B', 'C', 'D', 'none']);
   });
 
   it('空输入 / 非数组返回 []，未知或缺失 tier 归入未分级', () => {
@@ -151,7 +154,7 @@ describe('findCompById', () => {
 });
 
 describe('compStatTiles', () => {
-  it('按旧 compStatsGrid 顺序与取值生成 5 个 tile，可选追加评分', () => {
+  it('按旧 compStatsGrid 顺序与取值生成 5 个 tile（不含评分）', () => {
     const stats = {
       avgPlacement: 3.456,
       top4Rate: 0.5123,
@@ -170,10 +173,7 @@ describe('compStatTiles', () => {
       '阵容选取率',
       '样本对局数',
     ]);
-    const withScore = compStatTiles(stats, { includeScore: true });
-    expect(withScore).toHaveLength(6);
-    expect(withScore[5]).toEqual({ label: '评分', value: '7.89', title: 'op.gg 综合评分' });
-    expect(compStatTiles(stats, { includeScore: false })).toHaveLength(5);
+    expect(tiles).toHaveLength(5);
   });
 
   it('缺失统计显示 —，零值正常显示 0 / 0.00', () => {
@@ -187,13 +187,12 @@ describe('compStatTiles', () => {
       count: 0,
       score: 0,
     };
-    expect(compStatTiles(zero, { includeScore: true }).map((t) => t.value)).toEqual([
+    expect(compStatTiles(zero).map((t) => t.value)).toEqual([
       '0.00',
       '0.00%',
       '0.00%',
       '0.00%',
       '0',
-      '0.00',
     ]);
   });
 });

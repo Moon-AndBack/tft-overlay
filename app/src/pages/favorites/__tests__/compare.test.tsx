@@ -105,7 +105,8 @@ describe('对比视图：进入与默认选择', () => {
     favoritesListMock.mockReturnValueOnce(pending.promise);
 
     const { container } = renderFavoritesPage({ params: { view: 'compare' } });
-    expect(screen.getByRole('tab', { name: /阵容对比/ })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: /大数据收藏/ })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: /我的创建/ })).toHaveAttribute('aria-selected', 'false');
     expect(screen.getByText('正在读取收藏…')).toBeInTheDocument();
 
     await act(async () => {
@@ -260,7 +261,7 @@ describe('对比视图：点选 / 超限 / 不足 2 个 / 空候选', () => {
     await flush();
 
     // 从列表切到对比（默认前 3 个：a,b,c）
-    fireEvent.click(screen.getByRole('tab', { name: /阵容对比/ }));
+    fireEvent.click(screen.getByRole('button', { name: '阵容对比' }));
     await flush();
     expect(container.querySelector('.compare-picker-head')).toHaveTextContent('已选 3 / 3');
 

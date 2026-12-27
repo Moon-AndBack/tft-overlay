@@ -5,8 +5,10 @@ import {
   COMPARE_INVALID_MESSAGE,
   buildDetailStatus,
   buildListStatus,
+  compHasEmblem,
   compareRejectMessage,
   filterComps,
+  filterCompsByEmblem,
   findComp,
   groupComps,
   nextFilters,
@@ -258,6 +260,45 @@ describe('compareRejectMessage / nextFilters', () => {
     expect(nextFilters(base, 'window', '24')).toEqual({ region: 'global', tier: 'EMERALD+', window: '24' });
     expect(nextFilters(base, 'region', 'kr')).toEqual({ region: 'kr', tier: 'EMERALD+', window: '72' });
     expect(nextFilters(base, 'region', '  ')).toEqual(base);
+  });
+});
+
+describe('filterCompsByEmblem / compHasEmblem', () => {
+  const emblemItem = { key: 'I_EMBLEM', name: '海之歌纹章', imageUrl: '' };
+  const normalItem = { key: 'I_SWORD', name: '暴风大剑', imageUrl: '' };
+  const list = [
+    comp('plain', '普通阵', { units: [unit('阿狸')] }),
+    comp('emblem', '纹章阵', {
+      units: [{ ...unit('盖伦'), items: [normalItem, emblemItem] }],
+    }),
+    comp('badge', '需求徽章阵', {
+      units: [unit('璐璐')],
+      requirementBadges: [
+        { type: 'emblem', key: 'E', name: '纹章徽章', imageUrl: '', description: '' },
+      ],
+    }),
+  ];
+
+  it('includeEmblem=true 原样返回（默认不过滤）', () => {
+    expect(filterCompsByEmblem(list, true).map((c) => c.id)).toEqual(['plain', 'emblem', 'badge']);
+  });
+
+  it('includeEmblem=false 只剔除 units[].items[].name 含「纹章」的阵容（需求徽章不算）', () => {
+    expect(filterCompsByEmblem(list, false).map((c) => c.id)).toEqual(['plain', 'badge']);
+    expect(compHasEmblem(list[1])).toBe(true);
+    expect(compHasEmblem(list[0])).toBe(false);
+    expect(compHasEmblem(list[2])).toBe(false);
+  });
+
+  it('非数组输入返回 []；脏 units / items 容错按不含纹章处理', () => {
+    expect(filterCompsByEmblem(null, false)).toEqual([]);
+    const dirty = [
+      comp('dirty', '脏数据', {
+        units: [{ ...unit('X'), items: [null, 'x', { name: 1 }] } as unknown as Unit],
+      }),
+      comp('missing', '缺字段', { units: undefined as unknown as Unit[] }),
+    ];
+    expect(filterCompsByEmblem(dirty, false).map((c) => c.id)).toEqual(['dirty', 'missing']);
   });
 });
 

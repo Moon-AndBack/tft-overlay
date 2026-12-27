@@ -2,9 +2,15 @@ use std::collections::HashMap;
 
 use serde_json::{json, Value};
 
+use super::comp_detail_extra::{
+    normalize_artifacts, normalize_core_components, normalize_emblems, normalize_item_priority,
+    normalize_recommended_augments, normalize_situational_units, normalize_timeline,
+    normalize_variants,
+};
 use super::comps::{
     build_comp, build_comps_meta, collect_style_levels, item_ref_from_object, match_style,
-    normalize_requirement_badges, normalize_trait_levels, parse_style_levels, CompTables,
+    normalize_requirement_badges, normalize_trait_levels, opgg_tier_rank, parse_style_levels,
+    tier_rank_from_stats, CompTables,
 };
 use super::extract::CompDetailRaw;
 use super::helpers::{
@@ -132,17 +138,22 @@ pub(crate) fn find_list_comp_entry<'a>(
     })
 }
 
-pub(crate) fn find_list_comp_tier_rank(
-    payload: &Value,
-    comp_raw: &Value,
-    deck_id: &str,
-) -> Option<(String, i64)> {
-    let matched = find_list_comp_entry(payload, comp_raw, deck_id)?;
-    let integrated = matched.get("integratedTier")?;
-    Some((
-        str_field(integrated, "tier"),
-        i64_field(integrated, "rank").unwrap_or(0),
-    ))
+/// 详情档位解析优先级：自身 op.gg（stats.tier → integratedTier）→ 列表同条目 op.gg
+/// → 自身 avgPlacement → 列表同条目 avgPlacement → "?"。
+pub(crate) fn resolve_detail_tier_rank(comp: &Value, list_comp: Option<&Value>) -> (String, i64) {
+    if let Some(own) = opgg_tier_rank(comp) {
+        return own;
+    }
+    if let Some(from_list) = list_comp.and_then(opgg_tier_rank) {
+        return from_list;
+    }
+    let own_avg = tier_rank_from_stats(comp.get("stats"));
+    if own_avg.0 != "?" {
+        return own_avg;
+    }
+    list_comp
+        .map(|entry| tier_rank_from_stats(entry.get("stats")))
+        .unwrap_or(own_avg)
 }
 
 /// 详情 comp 不携带 `requirementBadges`，从列表同条目取得原始 badges 作为回退来源。
@@ -170,16 +181,10 @@ pub(crate) fn normalize_comp_from_detail(
     comp: &Value,
     tables: Option<&CompTables>,
     style_levels: &HashMap<String, Vec<(i64, String)>>,
-    tier_rank_fallback: Option<(String, i64)>,
+    list_comp: Option<&Value>,
     requirement_badges_fallback: Option<&Value>,
 ) -> Value {
-    let integrated = comp.get("integratedTier");
-    let (tier, rank) = match integrated {
-        Some(it) if it.get("tier").is_some() || it.get("rank").is_some() => {
-            (str_field(it, "tier"), i64_field(it, "rank").unwrap_or(0))
-        }
-        _ => tier_rank_fallback.unwrap_or_else(|| (String::new(), 0)),
-    };
+    let (tier, rank) = resolve_detail_tier_rank(comp, list_comp);
     let units: Vec<Value> = array_slice(comp.get("units"))
         .iter()
         .filter_map(|unit| normalize_detail_unit(unit, tables))
@@ -327,17 +332,26 @@ pub(crate) fn normalize_comp_detail(
         collect_style_levels(trait_ref, &mut style_levels);
     }
 
-    let tier_rank = payload.and_then(|p| find_list_comp_tier_rank(p, comp_raw, deck_id));
     let badges_fallback =
         payload.and_then(|p| find_list_comp_requirement_badges(p, comp_raw, deck_id));
+    let list_comp = payload.and_then(|p| find_list_comp_entry(p, comp_raw, deck_id));
     let comp = normalize_comp_from_detail(
         comp_raw,
         tables.as_ref(),
         &style_levels,
-        tier_rank,
+        list_comp,
         badges_fallback,
     );
-    let positioning = normalize_positioning(data.get("guide"));
+    let guide = data.get("guide");
+    let positioning = normalize_positioning(guide);
+    let variants = normalize_variants(guide, tables.as_ref());
+    let situational_units = normalize_situational_units(guide, tables.as_ref());
+    let core_components = normalize_core_components(guide, tables.as_ref());
+    let artifacts = normalize_artifacts(guide, tables.as_ref());
+    let timeline = normalize_timeline(guide, tables.as_ref());
+    let item_priority = normalize_item_priority(guide, tables.as_ref());
+    let emblems = normalize_emblems(guide, list_comp, tables.as_ref());
+    let recommended_augments = normalize_recommended_augments(guide);
 
     let generation = data.get("generation").or_else(|| {
         payload
@@ -353,5 +367,13 @@ pub(crate) fn normalize_comp_detail(
         "comp": comp,
         "positioning": positioning,
         "meta": meta,
+        "variants": variants,
+        "situationalUnits": situational_units,
+        "coreComponents": core_components,
+        "artifacts": artifacts,
+        "timeline": timeline,
+        "itemPriority": item_priority,
+        "emblems": emblems,
+        "recommendedAugments": recommended_augments,
     }))
 }

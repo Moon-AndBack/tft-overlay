@@ -13,11 +13,13 @@ import {
 } from './tier';
 
 describe('tier 分级工具', () => {
-  it('TIER_ORDER 顺序为 S→A→B→C→D', () => {
-    expect(TIER_ORDER).toEqual(['S', 'A', 'B', 'C', 'D']);
+  it('TIER_ORDER 顺序为 OP→S→A→B→C→D', () => {
+    expect(TIER_ORDER).toEqual(['OP', 'S', 'A', 'B', 'C', 'D']);
   });
 
   it('tierKey 大小写/空白容错，未知与空返回空串', () => {
+    expect(tierKey('op')).toBe('OP');
+    expect(tierKey(' Op ')).toBe('OP');
     expect(tierKey('s')).toBe('S');
     expect(tierKey(' a ')).toBe('A');
     expect(tierKey('D')).toBe('D');
@@ -33,13 +35,15 @@ describe('tier 分级工具', () => {
     expect(tierLabel('s')).toBe('S');
     expect(tierLabel('x')).toBe('—');
     expect(tierLabel(null)).toBe('—');
+    expect(tierClass('OP')).toBe('tier-op');
     expect(tierClass('S')).toBe('tier-s');
     expect(tierClass(' d ')).toBe('tier-d');
     expect(tierClass('x')).toBe('tier-none');
     expect(tierClass(null)).toBe('tier-none');
-    expect(tierRank('S')).toBe(0);
-    expect(tierRank('A')).toBe(1);
-    expect(tierRank('D')).toBe(4);
+    expect(tierRank('OP')).toBe(0);
+    expect(tierRank('S')).toBe(1);
+    expect(tierRank('A')).toBe(2);
+    expect(tierRank('D')).toBe(5);
     expect(tierRank('X')).toBe(99);
     expect(tierRank(null)).toBe(99);
   });

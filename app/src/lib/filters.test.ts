@@ -36,6 +36,34 @@ describe('filters', () => {
     expect(resolveFilters(123)).toEqual({ region: 'global', tier: 'EMERALD+', window: '72' });
   });
 
+  it('resolveFilters 保留历史补丁 version / runId（trim；空值丢弃 = 最新补丁）', () => {
+    expect(resolveFilters({ version: ' 19.2 ', runId: ' 20261216T201110Z ' })).toEqual({
+      region: 'global',
+      tier: 'EMERALD+',
+      window: '72',
+      version: '19.2',
+      runId: '20261216T201110Z',
+    });
+    expect(resolveFilters({ version: '19.2' })).toEqual({
+      region: 'global',
+      tier: 'EMERALD+',
+      window: '72',
+      version: '19.2',
+    });
+    expect(resolveFilters({ version: '  ', runId: '' })).toEqual({
+      region: 'global',
+      tier: 'EMERALD+',
+      window: '72',
+    });
+    expect(resolveFilters({ version: 19.2, runId: 20261216 })).toEqual({
+      region: 'global',
+      tier: 'EMERALD+',
+      window: '72',
+      version: '19.2',
+      runId: '20261216',
+    });
+  });
+
   it('resolveFilters 对不在可选集合内的 tier 回退默认 EMERALD+（ALL 合法）', () => {
     for (const tier of ['PLATINUM+', 'PLATINUM', 'GOLD', 'SILVER+', 'BRONZE', 'IRON+', 'UNRANKED', 'UNKNOWN']) {
       expect(resolveFilters({ tier })).toEqual({ region: 'global', tier: 'EMERALD+', window: '72' });
@@ -51,6 +79,13 @@ describe('filters', () => {
     expect(filtersKey({ region: 'na', tier: 'MASTER', window: '24' })).toBe('na|MASTER|24');
     expect(filtersKey({ region: '', tier: '  ', window: null })).toBe('global|EMERALD+|72');
     expect(filtersKey({ tier: 'GOLD' })).toBe('global|EMERALD+|72');
+  });
+
+  it('filtersKey 选中历史补丁时追加 |version|runId（最新补丁不追加）', () => {
+    expect(filtersKey({ version: '19.2', runId: 'run-1' })).toBe('global|EMERALD+|72|19.2|run-1');
+    expect(filtersKey({ version: ' 19.2 ' })).toBe('global|EMERALD+|72|19.2|');
+    expect(filtersKey({ runId: ' run-1 ' })).toBe('global|EMERALD+|72||run-1');
+    expect(filtersKey({ version: '', runId: '   ' })).toBe('global|EMERALD+|72');
   });
 
   it('pickRegion / pickTier 只 trim 并回退默认值（tier 校验可选集合）', () => {

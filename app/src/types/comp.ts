@@ -6,9 +6,9 @@ export interface Comp {
   id: string;
   /** 阵容名，如 "编舞师 莫德凯撒/梅尔" */
   name: string;
-  /** 源 integratedTier.tier，如 "S"（归一化后等价 TierKey | string） */
+  /** 按平均名次(avgPlacement)计算的等级，如 "S"/"A"/"B"/"C"/"D"；缺失时为 "?" */
   tier: TierKey | string;
-  /** 源 integratedTier.rank，整数名次（1 为最前） */
+  /** 保留字段（当前固定为 0，不再使用 op.gg 综合排名） */
   rank: number;
   stats: CompStats;
   /** 阵容总费用，缺失按 0 */
@@ -59,7 +59,7 @@ export interface CompStats {
   pickRate: number;
   /** 该阵容样本对局数 */
   count: number;
-  /** op.gg 综合评分 */
+  /** 源数据评分字段（原样透传，当前 UI 不展示） */
   score: number;
   /** op.gg 原始 stats 的其余字段原样透传（如 tier、pickRatePerLobby、smallSample） */
   [key: string]: unknown;
@@ -157,10 +157,139 @@ export interface CompsResponse {
   cache: CacheInfo;
 }
 
+/** 阵容变体（v1.5 追加；opgg_comp_detail.variants[]）。 */
+export interface CompVariant {
+  id: string;
+  sourceKind: string;
+  teamCode?: string;
+  /** 单位列表（复用详情 Unit 结构） */
+  units: Unit[];
+  share?: number;
+  count?: number;
+  avgPlacement?: number;
+  role?: string;
+  label?: string;
+  level?: number;
+  addedUnits?: Unit[];
+  removedUnits?: Unit[];
+  stage?: string;
+}
+
+/** 情境/灵活单位（v1.5 追加；opgg_comp_detail.situationalUnits[]）。 */
+export interface CompSituationalUnit {
+  unit: Unit;
+  share?: number;
+  count?: number;
+  avgPlacement?: number;
+}
+
+/** 核心散件（v1.5 追加；opgg_comp_detail.coreComponents[]）。 */
+export interface CompCoreComponent {
+  item: ItemRef;
+  copies: number;
+}
+
+/** 神器优先项（v1.5 追加；opgg_comp_detail.artifacts[]）。 */
+export interface CompArtifact {
+  item: ItemRef;
+  unit?: Unit;
+  holdRate?: number;
+  count?: number;
+  avgPlacement?: number;
+  necessity?: number;
+  delta?: number;
+  deckCount?: number;
+}
+
+/** 升级时间线单位（v1.5 追加）。 */
+export interface CompTimelineUnit {
+  unit: Unit;
+  appearanceRate?: number;
+}
+
+/** 升级时间线等级（v1.5 追加）。 */
+export interface CompTimelineLevel {
+  level: number;
+  stage?: string;
+  count?: number;
+  averageRolls?: number;
+  roundWinRate?: number;
+  units: CompTimelineUnit[];
+}
+
+/** 升级时间线（v1.5 追加；opgg_comp_detail.timeline）。 */
+export interface CompTimeline {
+  available: boolean;
+  reason?: string;
+  count?: number;
+  levels: CompTimelineLevel[];
+}
+
+/** 装备优先级中的单个物品选项（v1.5 追加）。 */
+export interface CompItemPick {
+  item?: ItemRef;
+  itemCategory?: string;
+  delta?: number;
+  deltaText?: string;
+  holdRate?: number;
+  count?: number;
+  avgPlacement?: number;
+  estimate?: number;
+  holdText?: string;
+  scoreKind?: string;
+  scoreValue?: number;
+}
+
+/** 装备优先级（v1.5 追加；opgg_comp_detail.itemPriority[]）。 */
+export interface CompItemPriority {
+  unit: Unit;
+  priority?: number | null;
+  dependency?: unknown;
+  count?: number;
+  core?: CompItemPick[];
+  important?: CompItemPick[];
+  optional?: CompItemPick[];
+  artifact?: CompItemPick[];
+  radiant?: CompItemPick[];
+}
+
+/** 纹章推荐（v1.5 追加；opgg_comp_detail.emblems[]）。 */
+export interface CompEmblem {
+  items: ItemRef[];
+  share?: number;
+  count?: number;
+  avgPlacement?: number;
+  delta?: number;
+  wearerStats?: unknown;
+}
+
+/** 推荐强化分档（v1.5 追加；opgg_comp_detail.recommendedAugments）。 */
+export interface CompRecommendedAugments {
+  silver: unknown[];
+  gold: unknown[];
+  prismatic: unknown[];
+}
+
 /** opgg_comp_detail 返回。 */
 export interface CompDetailResponse {
   comp: Comp;
   positioning: Positioning;
   meta: CompsMeta;
   cache: CacheInfo;
+  /** 变体阵容（v1.5 追加，可选；缺省 []） */
+  variants?: CompVariant[];
+  /** 情境/灵活单位（v1.5 追加，可选；缺省 []） */
+  situationalUnits?: CompSituationalUnit[];
+  /** 核心散件（v1.5 追加，可选；缺省 []） */
+  coreComponents?: CompCoreComponent[];
+  /** 神器优先（v1.5 追加，可选；缺省 []） */
+  artifacts?: CompArtifact[];
+  /** 升级时间线（v1.5 追加，可选；缺省 { available: false, levels: [] }） */
+  timeline?: CompTimeline;
+  /** 装备优先级（v1.5 追加，可选；缺省 []） */
+  itemPriority?: CompItemPriority[];
+  /** 纹章推荐（v1.5 追加，可选；缺省 []） */
+  emblems?: CompEmblem[];
+  /** 推荐强化（v1.5 追加，可选；缺省 { silver: [], gold: [], prismatic: [] }） */
+  recommendedAugments?: CompRecommendedAugments;
 }

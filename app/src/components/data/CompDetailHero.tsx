@@ -13,11 +13,10 @@ export interface CompDetailHeroProps {
   className?: string;
 }
 
-/** 阵容详情头卡（旧 compDetailHtml hero）：大 Tier 徽章 + 名称 + 标签组（含排名/难度）+ 6 格统计。 */
+/** 阵容详情头卡（旧 compDetailHtml hero）：大 Tier 徽章 + 名称 + 标签组（含难度）+ 统计格。 */
 export function CompDetailHero({ comp, className }: CompDetailHeroProps) {
   const c: Partial<Comp> = comp && typeof comp === 'object' ? comp : {};
   const name = asText(c.name) || '未命名阵容';
-  const rankOk = typeof c.rank === 'number' && Number.isFinite(c.rank) && c.rank > 0;
   const hasDifficulty = c.difficulty !== null && c.difficulty !== undefined && Number.isFinite(Number(c.difficulty));
   const requirementBadges: RequirementBadge[] = Array.isArray(c.requirementBadges)
     ? c.requirementBadges
@@ -30,12 +29,7 @@ export function CompDetailHero({ comp, className }: CompDetailHeroProps) {
         <div className="detail-title-wrap">
           <h2 className="detail-title">{name}</h2>
           <div className="comp-tags">
-            <CompTags comp={c} showRank={false} />
-            {rankOk ? (
-              <Tag variant="rank" title="op.gg 综合排名">
-                排名 #{c.rank}
-              </Tag>
-            ) : null}
+            <CompTags comp={c} />
             {hasDifficulty ? (
               <Tag variant="diff" title="阵容难度">
                 难度 {String(c.difficulty)}
@@ -45,7 +39,7 @@ export function CompDetailHero({ comp, className }: CompDetailHeroProps) {
           <RequirementBadges badges={requirementBadges} />
         </div>
       </div>
-      <StatsGrid tiles={compStatTiles(c.stats, { includeScore: true })} className="stat-grid-detail" />
+      <StatsGrid tiles={compStatTiles(c.stats)} className="stat-grid-detail" />
     </Card>
   );
 }

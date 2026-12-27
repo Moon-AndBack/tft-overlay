@@ -3,8 +3,8 @@
  */
 import type { TierKey } from '../types';
 
-/** 阵容 / 英雄分级顺序：S → A → B → C → D。 */
-export const TIER_ORDER = ['S', 'A', 'B', 'C', 'D'] as const;
+/** 阵容 / 英雄分级顺序：OP → S → A → B → C → D（OP 为最高档）。 */
+export const TIER_ORDER = ['OP', 'S', 'A', 'B', 'C', 'D'] as const;
 
 /** 角色归组键（cap 归入 other，与旧 util.roleKey 一致）。 */
 export type RoleGroupKey = 'carry' | 'tank' | 'other';
@@ -39,13 +39,13 @@ export function tierLabel(tier: unknown): string {
   return tierKey(tier) || '—';
 }
 
-/** Tier CSS 类：'tier-s'..'tier-d'，未知/空返回 'tier-none'。 */
+/** Tier CSS 类：'tier-op' / 'tier-s'..'tier-d'，未知/空返回 'tier-none'。 */
 export function tierClass(tier: unknown): string {
   const key = tierKey(tier);
   return key ? `tier-${key.toLowerCase()}` : 'tier-none';
 }
 
-/** Tier 排序权重：S=0..D=4，未知/未分级=99。 */
+/** Tier 排序权重：OP=0、S=1..D=5，未知/未分级=99。 */
 export function tierRank(tier: unknown): number {
   const key = tierKey(tier);
   return key ? TIER_ORDER.indexOf(key) : 99;

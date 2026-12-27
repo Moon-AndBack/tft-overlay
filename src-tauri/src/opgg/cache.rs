@@ -36,6 +36,34 @@ pub(crate) fn write_cache(
     })?
 }
 
+pub(crate) fn cleanup_module_cache_except(db_path: &Path, module: &str, keep_key: &str) {
+    let res = crate::db::with_connection(db_path, |conn| {
+        crate::db::cache_delete_module_except(conn, module, keep_key)
+    });
+    match res {
+        Ok(Ok(_)) => {}
+        Ok(Err(err)) | Err(err) => eprintln!("[opgg-cache] {err}"),
+    }
+}
+
+pub(crate) fn cleanup_comp_detail_cache_except(db_path: &Path, module: &str, keep_key: &str, deck_id: &str) {
+    let res = crate::db::with_connection(db_path, |conn| {
+        crate::db::cache_delete_comp_detail_same_deck_except(conn, module, keep_key, deck_id)
+    });
+    match res {
+        Ok(Ok(_)) => {}
+        Ok(Err(err)) | Err(err) => eprintln!("[opgg-cache] {err}"),
+    }
+}
+
+pub(crate) fn is_fresh_cache_result(value: &Value) -> bool {
+    value
+        .get("cache")
+        .and_then(|c| c.get("fromCache"))
+        .and_then(|v| v.as_bool())
+        == Some(false)
+}
+
 /// 在 payload 顶层附加契约要求的 `cache` 字段。
 pub(crate) fn attach_cache(payload: Value, from_cache: bool, cached_at: Option<&str>) -> Value {
     let cache = json!({ "fromCache": from_cache, "cachedAt": cached_at });

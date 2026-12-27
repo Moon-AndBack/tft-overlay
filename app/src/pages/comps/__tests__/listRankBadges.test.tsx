@@ -36,8 +36,8 @@ afterEach(() => {
   document.body.classList.remove('has-compare-bar');
 });
 
-describe('CompsPage 列表：组内排行与需求徽章', () => {
-  it('同 Tier 组内按 rank 升序（对齐 op.gg #1,#2,#3…），rank<=0 排最后并保持源顺序', async () => {
+describe('CompsPage 列表：组内排序与需求徽章', () => {
+  it('同 Tier 组内按 rank 升序，rank<=0 排最后并保持源顺序；不显示综合排名标签', async () => {
     const comps = [
       makeComp({ id: 's3', name: 'S3阵', tier: 'S', rank: 3 }),
       makeComp({ id: 's0', name: 'S0阵', tier: 'S', rank: 0 }),
@@ -57,11 +57,8 @@ describe('CompsPage 列表：组内排行与需求徽章', () => {
       );
     expect(ids('S')).toEqual(['s1', 's2', 's3', 's0', 's-neg']);
     expect(ids('A')).toEqual(['a1', 'a2']);
-    // S 组卡片的排名标签按 #1,#2,#3 顺序出现；无效 rank 不渲染 #N 标签
-    const ranks = Array.from(
-      container.querySelectorAll('.tier-group[data-tier="S"] .comp-tags .tag-rank'),
-    ).map((el) => el.textContent);
-    expect(ranks).toEqual(['#1', '#2', '#3']);
+    // 不再显示 op.gg 综合排名标签
+    expect(container.querySelectorAll('.comp-tags .tag-rank')).toHaveLength(0);
   });
 
   it('需求徽章：卡片展示英雄强化/必备纹章，搜索支持徽章名，无徽章不渲染占位', async () => {

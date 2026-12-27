@@ -1,6 +1,9 @@
 use serde_json::{json, Value};
 
-use super::comps::{normalize_comps_payload, normalize_requirement_badges, normalize_trait_levels};
+use super::comps::{
+    normalize_comps_payload, normalize_opgg_tier, normalize_requirement_badges,
+    normalize_trait_levels, tier_from_avg_placement, tier_rank_from_comp,
+};
 use super::tests_common::approx;
 #[test]
 fn comps_normalization_expands_indexes_and_fills_defaults() {
@@ -76,6 +79,8 @@ fn comps_normalization_expands_indexes_and_fills_defaults() {
     assert_eq!(result["meta"]["window"], json!("24"));
     assert_eq!(result["meta"]["gameCount"], json!(123456));
     assert_eq!(result["meta"]["newPatchAnalyzing"], json!(true));
+    // 源 metadata 没有补丁筛选信息：字段固定输出空数组（前端可安全遍历）。
+    assert_eq!(result["meta"]["patches"], json!([]));
 
     let comps = result["comps"].as_array().unwrap();
     assert_eq!(comps.len(), 3);
@@ -83,9 +88,10 @@ fn comps_normalization_expands_indexes_and_fills_defaults() {
     let c1 = &comps[0];
     assert_eq!(c1["id"], json!("comp-1"));
     assert_eq!(c1["name"], json!("阵容一"));
-    // tier/rank 只来自 integratedTier；stats.tier 原样透传在 stats 内
-    assert_eq!(c1["tier"], json!("S"));
+    // tier 完全使用 op.gg 数据：stats.tier=OP 优先（不再看 integratedTier 的 S）；rank 保留 integratedTier.rank=2
+    assert_eq!(c1["tier"], json!("OP"));
     assert_eq!(c1["rank"], json!(2));
+    // stats 内的源字段（含 tier/score）原样透传
     assert_eq!(c1["stats"]["tier"], json!("OP"));
     assert_eq!(c1["stats"]["extraField"], json!("keep"));
     assert_eq!(c1["stats"]["count"], json!(7500));
@@ -191,10 +197,10 @@ fn comps_normalization_expands_indexes_and_fills_defaults() {
         })
     );
 
-    // 缺失字段默认值
+    // 缺失字段默认值（无 avgPlacement => tier 为 "?"，rank 为 0）
     let c2 = &comps[1];
     assert_eq!(c2["id"], json!("comp-2"));
-    assert_eq!(c2["tier"], json!(""));
+    assert_eq!(c2["tier"], json!("?"));
     assert_eq!(c2["rank"], json!(0));
     assert_eq!(c2["cost"], json!(0));
     assert_eq!(c2["level"], Value::Null);
@@ -298,5 +304,134 @@ fn requirement_badges_handle_missing_non_array_and_dirty_items() {
             {"type": "", "key": "", "name": "仅有名称", "imageUrl": "", "description": ""},
             {"type": "emblem", "key": "", "name": "", "imageUrl": "", "description": ""}
         ])
+    );
+}
+
+#[test]
+fn tier_from_avg_placement_uses_fixed_thresholds() {
+    // OP 档：观测 3.72=OP、4.00=S，阈值 3.90 为保守中点。
+    assert_eq!(tier_from_avg_placement(Some(3.72)), "OP");
+    assert_eq!(tier_from_avg_placement(Some(3.89)), "OP");
+    assert_eq!(tier_from_avg_placement(Some(3.90)), "OP");
+    assert_eq!(tier_from_avg_placement(Some(3.91)), "S");
+    assert_eq!(tier_from_avg_placement(Some(4.00)), "S");
+    assert_eq!(tier_from_avg_placement(Some(4.20)), "S");
+    assert_eq!(tier_from_avg_placement(Some(4.21)), "A");
+    assert_eq!(tier_from_avg_placement(Some(4.35)), "A");
+    assert_eq!(tier_from_avg_placement(Some(4.36)), "B");
+    assert_eq!(tier_from_avg_placement(Some(4.50)), "B");
+    assert_eq!(tier_from_avg_placement(Some(4.51)), "C");
+    assert_eq!(tier_from_avg_placement(Some(4.70)), "C");
+    assert_eq!(tier_from_avg_placement(Some(4.71)), "D");
+    assert_eq!(tier_from_avg_placement(None), "?");
+    assert_eq!(tier_from_avg_placement(Some(f64::NAN)), "?");
+    assert_eq!(tier_from_avg_placement(Some(f64::INFINITY)), "?");
+}
+
+#[test]
+fn normalize_opgg_tier_accepts_only_known_tiers() {
+    assert_eq!(
+        normalize_opgg_tier(Some(&json!("OP"))),
+        Some("OP".to_string())
+    );
+    assert_eq!(
+        normalize_opgg_tier(Some(&json!(" op "))),
+        Some("OP".to_string())
+    );
+    assert_eq!(
+        normalize_opgg_tier(Some(&json!("s"))),
+        Some("S".to_string())
+    );
+    assert_eq!(
+        normalize_opgg_tier(Some(&json!("D"))),
+        Some("D".to_string())
+    );
+    assert_eq!(normalize_opgg_tier(Some(&json!("X"))), None);
+    assert_eq!(normalize_opgg_tier(Some(&json!("SS"))), None);
+    assert_eq!(normalize_opgg_tier(Some(&json!(""))), None);
+    assert_eq!(normalize_opgg_tier(Some(&json!(3))), None);
+    assert_eq!(normalize_opgg_tier(Some(&Value::Null)), None);
+    assert_eq!(normalize_opgg_tier(None), None);
+}
+
+#[test]
+fn tier_rank_prefers_opgg_stats_tier_then_integrated_then_avg() {
+    // stats.tier 优先于 integratedTier.tier（含大小写/空白规范化）；rank 取 integratedTier.rank
+    let comp = json!({
+        "stats": {"tier": " op ", "avgPlacement": 4.80},
+        "integratedTier": {"tier": "S", "rank": 3}
+    });
+    assert_eq!(tier_rank_from_comp(&comp), ("OP".to_string(), 3));
+
+    // stats.tier 未知 → 回退 integratedTier.tier
+    let comp = json!({
+        "stats": {"tier": "X", "avgPlacement": 4.80},
+        "integratedTier": {"tier": "a", "rank": 7}
+    });
+    assert_eq!(tier_rank_from_comp(&comp), ("A".to_string(), 7));
+
+    // 两者都缺失/非法 → 回退 avgPlacement；rank 为 0
+    let comp = json!({"stats": {"tier": "unknown", "avgPlacement": 4.40}});
+    assert_eq!(tier_rank_from_comp(&comp), ("B".to_string(), 0));
+
+    // 只有 integratedTier，无 rank → rank 0
+    let comp = json!({"integratedTier": {"tier": "C"}});
+    assert_eq!(tier_rank_from_comp(&comp), ("C".to_string(), 0));
+
+    // 全缺失 → "?" / 0；非字符串 tier 不崩溃
+    assert_eq!(tier_rank_from_comp(&json!({})), ("?".to_string(), 0));
+    let comp = json!({"stats": {"tier": 7, "avgPlacement": 4.10}});
+    assert_eq!(tier_rank_from_comp(&comp), ("S".to_string(), 0));
+
+    // rank 为非数字字符串/非整数数字：能转则用，不能则 0
+    let comp = json!({"stats": {"tier": "B"}, "integratedTier": {"tier": "B", "rank": "12"}});
+    assert_eq!(tier_rank_from_comp(&comp), ("B".to_string(), 12));
+    let comp = json!({"stats": {"tier": "B"}, "integratedTier": {"tier": "B", "rank": "x"}});
+    assert_eq!(tier_rank_from_comp(&comp), ("B".to_string(), 0));
+}
+
+#[test]
+fn detail_tier_rank_prefers_own_opgg_then_list_opgg_then_avg() {
+    use super::comp_detail::resolve_detail_tier_rank;
+
+    let list = json!({
+        "stats": {"tier": "OP", "avgPlacement": 4.8},
+        "integratedTier": {"tier": "S", "rank": 5}
+    });
+    // 自身 op.gg 档位优先于列表；自身无 integratedTier 时 rank 为 0
+    let own = json!({"stats": {"tier": "A", "avgPlacement": 4.9}});
+    assert_eq!(
+        resolve_detail_tier_rank(&own, Some(&list)),
+        ("A".to_string(), 0)
+    );
+    // 自身无 op.gg → 列表 op.gg 优先于自身 avgPlacement
+    let own = json!({"stats": {"avgPlacement": 4.9}});
+    assert_eq!(
+        resolve_detail_tier_rank(&own, Some(&list)),
+        ("OP".to_string(), 5)
+    );
+    // 自身 stats.tier 未知 → 列表 op.gg
+    let own = json!({"stats": {"tier": "?"}});
+    assert_eq!(
+        resolve_detail_tier_rank(&own, Some(&list)),
+        ("OP".to_string(), 5)
+    );
+    // 都无 op.gg → 自身 avgPlacement 优先于列表
+    let own = json!({"stats": {"avgPlacement": 4.40}});
+    let list_avg = json!({"stats": {"avgPlacement": 4.8}});
+    assert_eq!(
+        resolve_detail_tier_rank(&own, Some(&list_avg)),
+        ("B".to_string(), 0)
+    );
+    // 自身无 avgPlacement → 列表 avgPlacement
+    let own = json!({"stats": {"count": 1}});
+    assert_eq!(
+        resolve_detail_tier_rank(&own, Some(&list_avg)),
+        ("D".to_string(), 0)
+    );
+    // 全部缺失 → "?" / 0
+    assert_eq!(
+        resolve_detail_tier_rank(&json!({}), None),
+        ("?".to_string(), 0)
     );
 }

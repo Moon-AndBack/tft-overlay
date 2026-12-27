@@ -24,14 +24,14 @@ export interface CostFilterOption {
   cls: string;
 }
 
-/** 费用 chips 顺序：1、2、3、4、5 费、五费+（「全部」由组件单独渲染在最前）。 */
+/** 费用 chips 顺序：1、2、3、4、5 费、5费+（「全部」由组件单独渲染在最前）。 */
 export const COST_FILTER_OPTIONS: readonly CostFilterOption[] = [
   { value: 1, label: '1 费', cls: 'cost-1' },
   { value: 2, label: '2 费', cls: 'cost-2' },
   { value: 3, label: '3 费', cls: 'cost-3' },
   { value: 4, label: '4 费', cls: 'cost-4' },
   { value: 5, label: '5 费', cls: 'cost-5' },
-  { value: COST_FIVE_PLUS, label: '五费+', cls: 'cost-plus' },
+  { value: COST_FIVE_PLUS, label: '5费+', cls: 'cost-plus' },
 ];
 
 /** 对象守卫（数组也按对象处理，与旧 typeof === 'object' 容错口径一致）。 */
@@ -63,7 +63,7 @@ export function asChampionLike(value: unknown): Champion {
   };
 }
 
-/** 归一化费用列表：去非法值、去重、按 1..5 → 五费+ 排序。 */
+/** 归一化费用列表：去非法值、去重、按 1..5 → 5费+ 排序。 */
 export function normalizeCostList(costs: unknown): CostToken[] {
   const list: CostToken[] = [];
   for (const raw of asArray<unknown>(costs)) {

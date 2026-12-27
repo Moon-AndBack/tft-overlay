@@ -7,6 +7,8 @@ mod opgg_mcp;
 mod peek_window;
 #[cfg(windows)]
 mod popup_surface;
+mod simulator;
+mod single_instance;
 #[cfg(windows)]
 mod snap_guard;
 #[cfg(windows)]
@@ -17,6 +19,8 @@ mod window_chrome;
 use tauri::Manager;
 
 pub fn run() {
+    single_instance::ensure_single_instance();
+
     #[cfg(windows)]
     let builder = tauri::Builder::default().manage(peek_window::PeekState::default());
     #[cfg(not(windows))]
@@ -123,6 +127,10 @@ pub fn run() {
             local::favorites_list,
             local::favorites_save,
             local::favorites_remove,
+            simulator::simulator_plan_list,
+            simulator::simulator_plan_save,
+            simulator::simulator_plan_rename,
+            simulator::simulator_plan_delete,
             db::settings_get,
             db::settings_set,
             opgg_mcp::opgg_item_champions,

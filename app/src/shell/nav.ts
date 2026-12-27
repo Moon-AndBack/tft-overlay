@@ -1,5 +1,5 @@
 /**
- * 壳层导航常量与类型：固定 6 个数据页及其顺序。
+ * 壳层导航常量与类型：6 个页面及其顺序。
  */
 
 export type PageId = 'comps' | 'champions' | 'augments' | 'items' | 'recommend' | 'favorites';
@@ -37,7 +37,13 @@ export interface PageParams {
   view?: 'compare';
   /** 旧扁平形态：搭配推荐初始子标签（navigate('recommend', { tab: ... })）。 */
   tab?: 'craft' | 'match';
-  favorites?: { view?: 'compare' };
+  favorites?: {
+    section?: 'bigData' | 'myPlans';
+    view?: 'list' | 'compare' | 'detail' | 'planEdit';
+    ids?: string[];
+    planId?: string;
+    compImport?: { comp: unknown; positioning?: unknown; name?: string };
+  };
   recommend?: { tab?: 'craft' | 'match' };
 }
 

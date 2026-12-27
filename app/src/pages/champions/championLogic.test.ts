@@ -33,7 +33,7 @@ function hero(key: string, name: string, cost: unknown, stats?: unknown, traits?
 }
 
 describe('费用 chips 选项', () => {
-  it('顺序为 1、2、3、4、5 费、五费+，带对应费用类', () => {
+  it('顺序为 1、2、3、4、5 费、5费+，带对应费用类', () => {
     expect(COST_FILTER_OPTIONS.map((o) => o.value)).toEqual([1, 2, 3, 4, 5, '5+']);
     expect(COST_FILTER_OPTIONS.map((o) => o.label)).toEqual([
       '1 费',
@@ -41,7 +41,7 @@ describe('费用 chips 选项', () => {
       '3 费',
       '4 费',
       '5 费',
-      '五费+',
+      '5费+',
     ]);
     expect(COST_FILTER_OPTIONS.map((o) => o.cls)).toEqual([
       'cost-1',
@@ -95,7 +95,7 @@ describe('selectVisibleChampions（搜索 + 费用多选 + 默认名次排行）
     expect(out.map((c) => c.key)).toEqual(['c1', 'c7', 'c3', 'c5', 'zero', 'missing']);
   });
 
-  it('五费+ 仅匹配 cost > 5（不含 5 费）；1–5 费精确匹配；多选取并集', () => {
+  it('5费+ 仅匹配 cost > 5（不含 5 费）；1–5 费精确匹配；多选取并集', () => {
     expect(selectVisibleChampions(list, '', ['5+']).map((c) => c.key)).toEqual(['c7']);
     expect(selectVisibleChampions(list, '', [5]).map((c) => c.key)).toEqual(['c5']);
     expect(selectVisibleChampions(list, '', [5, '5+']).map((c) => c.key)).toEqual(['c7', 'c5']);

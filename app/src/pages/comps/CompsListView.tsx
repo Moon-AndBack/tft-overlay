@@ -1,6 +1,7 @@
 /**
- * 阵容页列表视图：固定头部 .comps-toolbar（三筛选下拉无可见 label + 搜索 + PageOverview）
- * + 唯一滚动区 PageScroll > .comps-content（loading / error / empty / 搜索无结果 / Tier 分组 CompCard）。
+ * 阵容页列表视图：固定头部 .comps-toolbar（四个筛选下拉无可见 label + 搜索行〔搜索框 / 搜索按钮 / 纹章开关〕
+ * + PageOverview）+ 唯一滚动区 PageScroll > .comps-content
+ * （loading / error / empty / 纹章隐藏 / 搜索无结果 / Tier 分组 CompCard）。
  */
 import { useMemo, useRef } from 'react';
 import type { ReactNode, Ref } from 'react';
@@ -9,10 +10,17 @@ import { formatDateTime, int } from '../../lib/format';
 import { dataCache } from '../../lib/dataCache';
 import { PageScroll } from '../../shell/PageScroll';
 import { CompCard, PageOverview } from '../../components/data';
-import { SearchBox, SelectField, StateBlock } from '../../components/ui';
-import { REGION_OPTIONS, TIER_OPTIONS, WINDOW_OPTIONS } from './compOptions';
+import { SearchBox, SelectField, StateBlock, Button } from '../../components/ui';
+import {
+  REGION_OPTIONS,
+  TIER_OPTIONS,
+  WINDOW_OPTIONS,
+  findPatchChoice,
+  patchChoices,
+} from './compOptions';
 import {
   filterComps,
+  filterCompsByEmblem,
   groupComps,
   normalizeSearch,
   overviewInfo,
@@ -24,10 +32,16 @@ export interface CompsListViewProps {
   scrollRef: Ref<HTMLDivElement>;
   filters: CompFilters;
   onFilterChange: (key: keyof CompFilters, value: string) => void;
+  /** 切换历史补丁（version / runId 成对；空串 = 最新补丁）。 */
+  onPatchChange: (version: string, runId: string) => void;
   searchInput: string;
   searchQuery: string;
   onSearchInput: (value: string) => void;
+  /** 立即应用当前搜索词（取消防抖）。 */
+  onApplySearch: () => void;
   onClearSearch: () => void;
+  includeEmblem: boolean;
+  onIncludeEmblemChange: (include: boolean) => void;
   loading: boolean;
   error: string | null;
   comps: readonly Comp[];
@@ -46,10 +60,14 @@ export function CompsListView({
   scrollRef,
   filters,
   onFilterChange,
+  onPatchChange,
   searchInput,
   searchQuery,
   onSearchInput,
+  onApplySearch,
   onClearSearch,
+  includeEmblem,
+  onIncludeEmblemChange,
   loading,
   error,
   comps,
@@ -64,6 +82,14 @@ export function CompsListView({
   onRetry,
 }: CompsListViewProps) {
   const toolbarRef = useRef<HTMLDivElement>(null);
+
+  // 补丁下拉：首项「最新补丁」+ meta.patches 历史补丁；选中项用 runId（缺失回退 version）标识。
+  const patchOptions = useMemo(() => patchChoices(meta?.patches), [meta]);
+  const patchValue = filters.runId || filters.version || '';
+  const handlePatchChange = (value: string): void => {
+    const choice = findPatchChoice(patchOptions, value);
+    onPatchChange(choice.version, choice.runId);
+  };
 
   // 旧 clearSearch：清空搜索 + 聚焦搜索框（SearchBox 自身清除按钮也会聚焦；空态按钮走这里）
   const handleEmptyClear = (): void => {
@@ -104,8 +130,11 @@ export function CompsListView({
   const overviewHidden = parts.length === 0 && tags.length === 0;
 
   const all = comps;
+  // 纹章开关为客户端过滤：只在取消勾选时剔除含纹章装备的阵容，不影响后端查询。
+  const emblemVisible = useMemo(() => filterCompsByEmblem(all, includeEmblem), [all, includeEmblem]);
+  const hiddenByEmblem = all.length - emblemVisible.length;
   const { rawQuery, q } = normalizeSearch(searchQuery);
-  const filtered = useMemo(() => filterComps(all, searchQuery), [all, searchQuery]);
+  const filtered = useMemo(() => filterComps(emblemVisible, searchQuery), [emblemVisible, searchQuery]);
   const groups = useMemo(() => groupComps(filtered), [filtered]);
   // 英雄列表静默预热完成后缓存写入时间戳变化：传给 CompCard 作为 memo 依赖，刷新技能 tooltip。
   const dataRevision = dataCache.getChampions(filters.region)?.fetchedAt ?? 0;
@@ -122,9 +151,19 @@ export function CompsListView({
       <StateBlock
         kind="empty"
         title="暂无阵容数据"
-        description="当前筛选条件下 op.gg 未返回阵容，试试切换段位、时间窗或区域。"
+        description="当前筛选条件下 op.gg 未返回阵容，试试切换段位、时间窗、区域或补丁版本。"
         actionLabel="重新加载"
         onAction={onRetry}
+      />
+    );
+  } else if (!emblemVisible.length) {
+    body = (
+      <StateBlock
+        kind="empty"
+        title="已隐藏含纹章的阵容"
+        description="当前列表的阵容都带有纹章装备；重新勾选「纹章」即可查看。"
+        actionLabel="显示纹章阵容"
+        onAction={() => onIncludeEmblemChange(true)}
       />
     );
   } else if (!filtered.length) {
@@ -143,13 +182,14 @@ export function CompsListView({
         <div className="list-summary muted">
           {q ? (
             <>
-              筛选出 <strong>{filtered.length}</strong> / {all.length} 个阵容 · 关键词「{rawQuery}」
+              筛选出 <strong>{filtered.length}</strong> / {emblemVisible.length} 个阵容 · 关键词「{rawQuery}」
             </>
           ) : (
             <>
-              共 <strong>{all.length}</strong> 个阵容 · 按 Tier 分组
+              共 <strong>{emblemVisible.length}</strong> 个阵容 · 按 Tier 分组
             </>
           )}
+          {hiddenByEmblem > 0 ? <> · 已隐藏 {hiddenByEmblem} 个带纹章阵容</> : null}
         </div>
         {groups.map((group) => (
           <section className="tier-group" data-tier={group.key} key={group.key}>
@@ -201,15 +241,37 @@ export function CompsListView({
             options={REGION_OPTIONS}
             onChange={(value) => onFilterChange('region', value)}
           />
+          <SelectField
+            ariaLabel="补丁版本"
+            value={patchValue}
+            options={patchOptions}
+            onChange={handlePatchChange}
+          />
         </div>
-        <SearchBox
-          id="comps-search"
-          value={searchInput}
-          onChange={onSearchInput}
-          onClear={onClearSearch}
-          placeholder="搜索阵容名、英雄或羁绊…"
-          ariaLabel="搜索阵容"
-        />
+        <div className="comps-search-row">
+          <SearchBox
+            id="comps-search"
+            value={searchInput}
+            onChange={onSearchInput}
+            onClear={onClearSearch}
+            placeholder="搜索阵容名、英雄或羁绊…"
+            ariaLabel="搜索阵容"
+          />
+          <Button className="comps-search-btn" onClick={onApplySearch}>
+            搜索
+          </Button>
+          <label
+            className="comps-emblem-check"
+            title={includeEmblem ? '取消勾选后隐藏含纹章装备的阵容' : '当前已隐藏含纹章装备的阵容'}
+          >
+            <input
+              type="checkbox"
+              checked={includeEmblem}
+              onChange={(event) => onIncludeEmblemChange(event.target.checked)}
+            />
+            <span>纹章</span>
+          </label>
+        </div>
         <PageOverview parts={parts} tags={tags} hidden={overviewHidden} />
       </div>
       <PageScroll ref={scrollRef}>

@@ -129,7 +129,6 @@ describe('适配阵容：卡片与展开摘要', () => {
       '费用 24',
       '等级 9',
       '运营',
-      '#2',
     ]);
     expect(Array.from(cards[0].querySelectorAll('.stat-grid-card .stat-label')).map((el) => el.textContent)).toEqual([
       '平均名次',
@@ -163,7 +162,6 @@ describe('适配阵容：卡片与展开摘要', () => {
       '费用 18',
       '等级 8',
       '重抽',
-      '#1',
     ]);
     const hitA = Array.from(cards[1].querySelectorAll('.fit-hit'));
     expect(hitA).toHaveLength(1);
